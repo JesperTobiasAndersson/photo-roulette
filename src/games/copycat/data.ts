@@ -5,7 +5,7 @@ export const COPYCAT_PACKS: { id: CopycatPack; sv: string; en: string; emoji: st
   { id: "world", sv: "Världskändisar", en: "World celebrities", emoji: "🌍" },
 ];
 
-/** Someone to impersonate. Photos are from Wikimedia Commons (shown with a Wikipedia credit). */
+/** Someone to impersonate. Photos are from Wikimedia Commons (credited on screen). */
 export type CopycatPerson = { name: string; pack: CopycatPack; image: string | null };
 
 export const COPYCAT_PEOPLE: CopycatPerson[] = [

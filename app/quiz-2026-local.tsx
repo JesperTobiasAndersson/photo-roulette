@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { AnimatedEntrance } from "../src/components/AnimatedEntrance";
@@ -67,10 +68,18 @@ const COPY = {
 
 const QUESTIONS = new Map(YEAR_QUIZ_QUESTIONS.map((question) => [question.id, question]));
 
-function newGame(names: string[], rounds: number): YearQuizLocalGame {
+const SEEN_KEY = "picklo_quiz2026_seen";
+
+/** Questions this phone has not had come first; earlier ones only fill up when too few are left. */
+function pickQuestions(rounds: number, seen: string[]) {
+  const ids = shuffled(YEAR_QUIZ_QUESTIONS).map((question) => question.id);
+  return [...ids.filter((id) => !seen.includes(id)), ...ids.filter((id) => seen.includes(id))].slice(0, rounds);
+}
+
+function newGame(names: string[], questionIds: string[]): YearQuizLocalGame {
   return {
     players: names.map((name, index) => ({ id: localPlayerId(index), name, score: 0 })),
-    questionIds: shuffled(YEAR_QUIZ_QUESTIONS).slice(0, rounds).map((question) => question.id),
+    questionIds,
     index: 0,
     phase: "question",
     closestIds: [],
@@ -84,6 +93,25 @@ export default function Quiz2026LocalScreen() {
   const [names, setNames] = useRememberedPlayerNames();
   const [rounds, setRounds] = useState<(typeof ROUND_OPTIONS)[number]>("20");
 
+  // Remembers which questions have been asked on this phone, so "play again" brings new ones.
+  const seen = useRef<string[]>([]);
+  useEffect(() => {
+    AsyncStorage.getItem(SEEN_KEY)
+      .then((saved) => {
+        const parsed = saved ? (JSON.parse(saved) as unknown) : null;
+        if (Array.isArray(parsed)) seen.current = parsed.filter((id) => typeof id === "string");
+      })
+      .catch(() => undefined);
+  }, []);
+  const start = (playerNames: string[], count: number) => {
+    const ids = pickQuestions(count, seen.current);
+    const all = [...new Set([...seen.current, ...ids])];
+    // When every question has been asked, start over from this game.
+    seen.current = all.length >= YEAR_QUIZ_QUESTIONS.length ? ids : all;
+    AsyncStorage.setItem(SEEN_KEY, JSON.stringify(seen.current)).catch(() => undefined);
+    setGame(newGame(playerNames, ids));
+  };
+
   const done = !!game && game.index >= game.questionIds.length;
   const topBar = <LocalTopBar title={copy.title} backHref={GAME.href} running={!!game && !done} onQuit={() => setGame(null)} />;
 
@@ -93,7 +121,7 @@ export default function Quiz2026LocalScreen() {
     return (
       <Screen
         topBar={topBar}
-        footer={<Button label={copy.start} icon="play" accent={ACCENT} disabled={names.length < MIN_PLAYERS} onPress={() => setGame(newGame(names, Number(rounds)))} />}
+        footer={<Button label={copy.start} icon="play" accent={ACCENT} disabled={names.length < MIN_PLAYERS} onPress={() => start(names, Number(rounds))} />}
       >
         <View style={{ gap: space.xs }}>
           <Text style={[type.title, { color: colors.text }]}>{copy.setupTitle}</Text>
@@ -123,7 +151,7 @@ export default function Quiz2026LocalScreen() {
         topBar={topBar}
         footer={
           <>
-            <Button label={copy.playAgain} icon="refresh" accent={ACCENT} onPress={() => setGame(newGame(game.players.map((p) => p.name), game.questionIds.length))} />
+            <Button label={copy.playAgain} icon="refresh" accent={ACCENT} onPress={() => start(game.players.map((p) => p.name), game.questionIds.length)} />
             <Button label={copy.changeSetup} icon="settings-outline" variant="ghost" size="md" onPress={() => setGame(null)} />
           </>
         }

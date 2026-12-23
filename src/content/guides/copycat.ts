@@ -101,8 +101,8 @@ export const guide: Guide = {
         {
           kind: "p",
           text: {
-            en: "The packs mix athletes, artists and television personalities, from Zlatan Ibrahimović and Carola to Beyoncé, Usain Bolt and Charlie Chaplin. The photos come from Wikipedia and Wikimedia Commons and are shown with a credit. A couple of entries are fictional characters, and they appear with the name only.",
-            sv: "Paketen blandar idrottare, artister och tv-profiler, från Zlatan Ibrahimović och Carola till Beyoncé, Usain Bolt och Charlie Chaplin. Bilderna kommer från Wikipedia och Wikimedia Commons och visas med en källhänvisning. Ett par av namnen är rollfigurer, och de visas med bara namnet.",
+            en: "The packs mix athletes, artists and television personalities, from Zlatan Ibrahimović and Carola to Beyoncé, Usain Bolt and Charlie Chaplin. The photos come from Wikimedia Commons, the image library behind Wikipedia, and are shown with a credit. A couple of entries are fictional characters, and they appear with the name only.",
+            sv: "Paketen blandar idrottare, artister och tv-profiler, från Zlatan Ibrahimović och Carola till Beyoncé, Usain Bolt och Charlie Chaplin. Bilderna kommer från Wikimedia Commons, bildbanken bakom Wikipedia, och visas med en källhänvisning. Ett par av namnen är rollfigurer, och de visas med bara namnet.",
           },
         },
         {

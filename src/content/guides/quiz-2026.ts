@@ -122,8 +122,8 @@ export const guide: Guide = {
         {
           kind: "p",
           text: {
-            en: "The highest score after the last round wins, and if several are level at the top they are all named as winners. 'Play again with the same group' sends everyone back to the lobby with the scores reset. The next game draws a new random set from the same 60 questions, so some may come back.",
-            sv: "Högst poäng efter sista rundan vinner, och står flera lika i toppen utses alla till vinnare. 'Spela igen med samma gäng' skickar tillbaka alla till lobbyn med nollställda poäng. Nästa spel lottar ett nytt urval ur samma 60 frågor, så några kan komma tillbaka.",
+            en: "The highest score after the last round wins, and if several are level at the top they are all named as winners. 'Play again with the same group' sends everyone back to the lobby with the scores reset. The next game picks questions you have not had yet; earlier ones only come back once all 60 have been asked.",
+            sv: "Högst poäng efter sista rundan vinner, och står flera lika i toppen utses alla till vinnare. 'Spela igen med samma gäng' skickar tillbaka alla till lobbyn med nollställda poäng. Nästa spel väljer frågor ni inte har haft; tidigare frågor kommer tillbaka först när alla 60 är ställda.",
           },
         },
         {
@@ -195,8 +195,8 @@ export const guide: Guide = {
     {
       q: { en: "How many can play Quiz 2026?", sv: "Hur många kan spela Quiz 2026?" },
       a: {
-        en: "From 2 up to 20 players or teams. With teams on the TV the screen takes one place in the room, which leaves room for 19 teams, and a team can have as many members as you like.",
-        sv: "Från 2 upp till 20 spelare eller lag. Med lag på tv:n tar skärmen en plats i rummet, så där ryms 19 lag, och ett lag kan ha hur många medlemmar som helst.",
+        en: "From 2 up to 20 players or teams. With teams on the TV the screen does not count, and a team can have as many members as you like.",
+        sv: "Från 2 upp till 20 spelare eller lag. Med lag på tv:n räknas inte skärmen, och ett lag kan ha hur många medlemmar som helst.",
       },
     },
     {

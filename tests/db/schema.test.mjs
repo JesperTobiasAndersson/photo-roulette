@@ -584,6 +584,19 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   await as(D, () => q(`select party_next($1)`, [tv.room_id]));
   ok((await as(A, () => q(`select current_round from party_rooms where id = $1`, [tv.room_id])))[0].current_round === 2 && !!tvA.player_id && !!tvB.player_id, "tv: the screen moves the game on");
 
+  // Playing again in the same room: questions the room has not had come first.
+  const asked = async () => (await q(`select prompt_id from party_rounds where room_id = $1`, [tv.room_id])).map((r) => r.prompt_id);
+  const game1 = await asked();
+  await as(D, () => q(`select party_reset($1)`, [tv.room_id]));
+  await as(D, () => q(`select party_start($1, 30)`, [tv.room_id]));
+  const game2 = await asked();
+  ok(game2.length === 30 && !game2.some((id) => game1.includes(id)), "party: a new game in the same room brings new questions");
+  await as(D, () => q(`select party_reset($1)`, [tv.room_id]));
+  await as(D, () => q(`select party_start($1, 30)`, [tv.room_id]));
+  const game3 = await asked();
+  const fresh = game3.filter((id) => !game1.includes(id) && !game2.includes(id)).length;
+  ok(game3.length === 30 && new Set(game3).size === 30 && fresh === bank[0].n - 40, `party: when the bank runs out the game still fills up, unused questions first (${fresh})`);
+
   // Leaving: the host role passes on.
   await as(A, () => q(`select party_leave($1)`, [es.room_id]));
   ok((await as(B, () => q(`select host_player_id from party_rooms where id = $1`, [es.room_id])))[0].host_player_id === esB.player_id, "party: when the host leaves, the next player becomes host");
