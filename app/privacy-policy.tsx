@@ -16,7 +16,7 @@ export default function PrivacyPolicyScreen() {
       ? {
           title: "Integritetspolicy",
           intro:
-            "Gäller från 28 oktober 2026. Den här integritetspolicyn förklarar hur Picklo samlar in, använder, lagrar och delar information när du använder appen, webbplatsen och våra multiplayer-spel.",
+            "Gäller från 23 december 2026. Den här integritetspolicyn förklarar hur Picklo samlar in, använder, lagrar och delar information när du använder appen, webbplatsen och våra multiplayer-spel.",
           sections: [
             [
               "Information vi samlar in",
@@ -40,6 +40,7 @@ export default function PrivacyPolicyScreen() {
                 "Googles användning av annonscookies gör det möjligt för Google och dess partner att visa annonser baserat på dina besök på Picklo och/eller andra webbplatser på internet. Läs mer om hur Google använder data på policies.google.com/technologies/partner-sites.",
                 "Du kan välja bort anpassade annonser i Googles annonsinställningar på adssettings.google.com, eller välja bort andra leverantörers cookies för anpassade annonser på www.aboutads.info/choices och www.youronlinechoices.eu.",
                 "Besökare i EES, Storbritannien och Schweiz får frågan om samtycke innan cookies för anpassade annonser används, och kan ändra sitt val när som helst.",
+                "Annonser visas på sidorna runt spelen, till exempel startsidan, spelsidorna och guiderna. Vi visar inga annonser inne i ett spel som pågår.",
               ],
             ],
             [
@@ -53,6 +54,7 @@ export default function PrivacyPolicyScreen() {
               "Lagring och dina val",
               [
                 "Vi behåller information så länge det rimligen behövs för att driva tjänsten, lösa tvister, följa rättsliga skyldigheter och upprätthålla våra avtal. Lagringstiden kan variera beroende på typ av data.",
+                "Spelrum är tillfälliga. En daglig städning raderar rum som inte har använts på 24 timmar, tillsammans med deras spelare, svar och resultat. Bilder som laddats upp till MemeMatch raderas samtidigt som rummet de hör till.",
                 "Du kan kontakta oss för att begära tillgång till, rättelse av eller radering av information kopplad till din användning av tjänsten, med förbehåll för juridiska och praktiska begränsningar.",
               ],
             ],
@@ -74,7 +76,7 @@ export default function PrivacyPolicyScreen() {
       : {
           title: "Privacy Policy",
           intro:
-            "Effective date: October 28, 2026. This Privacy Policy explains how Picklo collects, uses, stores, and shares information when you use the app, website, and multiplayer party games.",
+            "Effective date: December 23, 2026. This Privacy Policy explains how Picklo collects, uses, stores, and shares information when you use the app, website, and multiplayer party games.",
           sections: [
             [
               "Information we collect",
@@ -98,6 +100,7 @@ export default function PrivacyPolicyScreen() {
                 "Google's use of advertising cookies enables it and its partners to serve ads based on your visits to Picklo and/or other sites on the internet. Learn more about how Google uses data at policies.google.com/technologies/partner-sites.",
                 "You can opt out of personalised advertising in Google's Ads Settings at adssettings.google.com, or opt out of other vendors' cookies for personalised advertising at www.aboutads.info/choices and www.youronlinechoices.eu.",
                 "Visitors in the EEA, the UK and Switzerland are asked for consent before cookies for personalised ads are used, and can change their choice at any time.",
+                "Ads are shown on the pages around the games, such as the home page, the game pages and the guides. We do not show ads inside a game that is in progress.",
               ],
             ],
             [
@@ -111,6 +114,7 @@ export default function PrivacyPolicyScreen() {
               "Retention and your choices",
               [
                 "We keep information for as long as reasonably necessary to run the service, resolve disputes, comply with legal obligations, and enforce our agreements. Retention can vary depending on the type of data.",
+                "Game rooms are temporary. A daily clean-up deletes rooms that have not been used for 24 hours, together with their players, answers and results. Photos uploaded to MemeMatch are deleted at the same time as the room they belong to.",
                 "You can contact us to request access, correction, or deletion of information associated with your use of the service, subject to legal and operational limits.",
               ],
             ],
