@@ -159,8 +159,11 @@ export default function PartyRoomScreen() {
   const isScreen = !!me?.spectator;
   const wide = isScreen ? 1000 : undefined;
   // The screen may be a TV browser, a laptop or a phone mirrored to the TV: scale the text to its width.
-  const { width: windowWidth } = useWindowDimensions();
-  const big = !isScreen ? 1 : windowWidth >= 1000 ? 1.6 : windowWidth >= 700 ? 1.15 : 1;
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  // A phone held sideways and mirrored to the TV: very little height, so everything for one
+  // step of the game has to fit on a single low, wide screen (no top bar, no pinned footer).
+  const flat = isScreen && windowWidth > windowHeight && windowHeight < 520;
+  const big = !isScreen ? 1 : flat ? 1.3 : windowWidth >= 1000 && windowHeight >= 600 ? 1.6 : windowWidth >= 700 ? 1.15 : 1;
 
   // Keep the screen awake while it shows the game (a mirrored phone would otherwise dim and lock).
   useEffect(() => {
@@ -249,6 +252,39 @@ export default function PartyRoomScreen() {
   // ---------------------------------------------------------------------------
   if (room.state === "lobby") {
     const inviteUrl = `${SITE_URL}${game.href}?code=${room.code}`;
+    if (flat) {
+      return (
+        <Screen maxWidth={wide} contentStyle={{ flexDirection: "row", gap: space.lg, alignItems: "flex-start" }}>
+          <Card accent={accent} style={{ alignItems: "center", paddingVertical: space.md }}>
+            <RoomCodeBadge code={room.code} label={copy.roomCode} accent={accent} inviteUrl={inviteUrl} />
+          </Card>
+          <View style={{ flex: 1, gap: space.md }}>
+            <Text style={{ color: colors.text, fontSize: 20, lineHeight: 26, fontWeight: "800" }}>
+              {copy.screenJoin(`${SITE_URL.replace(/^https?:\/\//, "")}${game.href}`)}
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+              {players.map((p) => (
+                <Chip key={p.id} label={p.display_name} color={accent} icon="person" />
+              ))}
+              {players.length < minPlayers ? <Text style={[type.small, { color: colors.warning }]}>{copy.needPlayers(players.length, minPlayers)}</Text> : null}
+            </View>
+            <View style={{ gap: space.xs }}>
+              <SectionLabel>{copy.rounds}</SectionLabel>
+              <SegmentedControl value={rounds} onChange={setRounds} accent={accent} options={ROUNDS_FOR[room.game].map((n) => ({ value: n, label: n }))} />
+            </View>
+            <Button
+              label={copy.start}
+              icon="play"
+              accent={accent}
+              size="md"
+              loading={busy === "start"}
+              disabled={players.length < minPlayers}
+              onPress={() => run("start", () => startParty(roomId, Number(rounds)))}
+            />
+          </View>
+        </Screen>
+      );
+    }
     return (
       <Screen
         maxWidth={wide}
@@ -354,14 +390,28 @@ export default function PartyRoomScreen() {
   const prompt = language === "sv" ? round.text_sv : round.text_en;
   const unit = language === "sv" ? round.unit_sv : round.unit_en;
   const options = (language === "sv" ? round.options_sv : round.options_en) ?? [];
-  const header = (
+  /** Round and progress; in the flat (sideways phone) layout the step's main button sits here too. */
+  const header = (action?: React.ReactNode) => (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
       <Chip label={copy.round(round.round_number, room.total_rounds)} color={accent} icon="albums" />
-      {room.state === "question" ? <Chip label={copy.answered(answeredCount, players.length)} color={colors.textSecondary} icon="checkmark-done" /> : null}
+      {room.state === "question" && !flat ? <Chip label={copy.answered(answeredCount, players.length)} color={colors.textSecondary} icon="checkmark-done" /> : null}
+      {flat ? (
+        <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {players.map((p) => {
+            const done = p.answered_round >= room.current_round;
+            return room.state === "question" ? (
+              <Chip key={p.id} label={p.display_name} color={done ? colors.success : colors.textMuted} icon={done ? "checkmark-circle" : "ellipsis-horizontal"} />
+            ) : (
+              <Chip key={p.id} label={`${p.display_name} ${p.score}`} color={accent} />
+            );
+          })}
+        </View>
+      ) : null}
+      {action}
     </View>
   );
   const promptCard = (
-    <Card accent={accent} style={{ gap: space.sm, paddingVertical: space.xl }}>
+    <Card accent={accent} style={{ gap: space.sm, paddingVertical: flat ? space.md : space.xl }}>
       {room.game === "most_likely" ? (
         <Text style={[type.caption, { color: accent, textTransform: "uppercase" }]}>{copy.mostLikely}</Text>
       ) : null}
@@ -373,7 +423,7 @@ export default function PartyRoomScreen() {
   const LETTERS = ["A", "B", "C", "D"];
   /** Quiz options with their letters; selectable on a phone, plain on the TV, marked at the reveal. */
   const optionList = (opts: { selected?: number | null; onSelect?: (index: number) => void; right?: number; names?: (index: number) => string[] }) => (
-    <View style={{ gap: space.sm }}>
+    <View style={{ gap: space.sm, flexDirection: flat ? "row" : "column", alignItems: "stretch" }}>
       {options.map((option, index) => {
         const isRight = opts.right === index;
         const isSelected = opts.selected === index;
@@ -390,8 +440,9 @@ export default function PartyRoomScreen() {
               flexDirection: "row",
               alignItems: "center",
               gap: space.md,
+              flex: flat ? 1 : undefined,
               minHeight: 60 * big,
-              paddingHorizontal: space.lg,
+              paddingHorizontal: flat ? space.md : space.lg,
               paddingVertical: space.sm,
               borderRadius: radius.lg,
               backgroundColor: isRight ? withAlpha(colors.success, 0.16) : isSelected ? withAlpha(accent, 0.18) : colors.surface,
@@ -443,19 +494,21 @@ export default function PartyRoomScreen() {
       return (
         <Screen
           maxWidth={wide}
-          topBar={topBar}
-          footer={<Button label={copy.revealNow} icon="eye-outline" accent={accent} loading={busy === "reveal"} onPress={() => run("reveal", () => revealRound(roomId))} />}
+          topBar={flat ? undefined : topBar}
+          footer={flat ? undefined : <Button label={copy.revealNow} icon="eye-outline" accent={accent} loading={busy === "reveal"} onPress={() => run("reveal", () => revealRound(roomId))} />}
         >
-          <AnimatedEntrance enterKey={`q-${round.id}`} style={{ gap: space.lg }}>
-            {header}
+          <AnimatedEntrance enterKey={`q-${round.id}`} style={{ gap: flat ? space.md : space.lg }}>
+            {header(flat ? <Button label={copy.revealNow} icon="eye-outline" accent={accent} size="sm" loading={busy === "reveal"} onPress={() => run("reveal", () => revealRound(roomId))} /> : null)}
             {promptCard}
             {room.game === "year_quiz" ? optionList({}) : null}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
-              {players.map((p) => {
-                const done = p.answered_round >= room.current_round;
-                return <Chip key={p.id} label={p.display_name} color={done ? colors.success : colors.textMuted} icon={done ? "checkmark-circle" : "ellipsis-horizontal"} />;
-              })}
-            </View>
+            {flat ? null : (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+                {players.map((p) => {
+                  const done = p.answered_round >= room.current_round;
+                  return <Chip key={p.id} label={p.display_name} color={done ? colors.success : colors.textMuted} icon={done ? "checkmark-circle" : "ellipsis-horizontal"} />;
+                })}
+              </View>
+            )}
           </AnimatedEntrance>
         </Screen>
       );
@@ -471,7 +524,7 @@ export default function PartyRoomScreen() {
         }
       >
         <AnimatedEntrance enterKey={`q-${round.id}`} style={{ gap: space.md }}>
-          {header}
+          {header()}
           {promptCard}
           {myAnswer ? (
             <View style={{ flexDirection: "row", gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: withAlpha(colors.success, 0.12) }}>
@@ -621,9 +674,9 @@ export default function PartyRoomScreen() {
   return (
     <Screen
       maxWidth={wide}
-      topBar={topBar}
+      topBar={flat ? undefined : topBar}
       footer={
-        isHost ? (
+        flat ? undefined : isHost ? (
           <Button label={last ? copy.finish : copy.next} icon={last ? "flag" : "play-forward"} accent={accent} loading={busy === "next"} onPress={() => run("next", () => nextRound(roomId))} />
         ) : (
           <Text style={[type.small, { color: colors.textMuted, textAlign: "center" }]}>{copy.waitingNext}</Text>
@@ -631,13 +684,13 @@ export default function PartyRoomScreen() {
       }
     >
       <AnimatedEntrance enterKey={`r-${round.id}`} style={{ gap: space.md }}>
-        {header}
+        {header(flat ? <Button label={last ? copy.finish : copy.next} icon={last ? "flag" : "play-forward"} accent={accent} size="sm" loading={busy === "next"} onPress={() => run("next", () => nextRound(roomId))} /> : null)}
         {promptCard}
         {isScreen ? null : (
           <Chip label={myPoints > 0 ? copy.youScored(myPoints) : copy.noPoints} color={myPoints > 0 ? colors.success : colors.textMuted} icon={myPoints > 0 ? "sparkles" : "remove"} />
         )}
         {result}
-        {scoreboard}
+        {flat ? null : scoreboard}
       </AnimatedEntrance>
     </Screen>
   );
