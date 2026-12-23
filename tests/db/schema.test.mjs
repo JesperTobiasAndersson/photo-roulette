@@ -552,6 +552,38 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   const pts = Object.fromEntries((await as(B, () => q(`select player_id, points from party_answers where round_id = $1`, [r1.id]))).map((a) => [a.player_id, a.points]));
   ok(pts[es.player_id] === 3 && pts[esB.player_id] === 2 && pts[esC.player_id] === 2, `party: closest gets 3, equal distances share 2 ${JSON.stringify(pts)}`);
 
+  // Quiz 2026 (multiple choice)
+  const yq = await create("year_quiz");
+  const yqB = await join(B, "year_quiz", yq.code, "Bob");
+  await as(A, () => q(`select party_start($1, 10)`, [yq.room_id]));
+  const [y1] = await as(B, () => q(`select * from party_rounds where room_id = $1 and round_number = 1`, [yq.room_id]));
+  ok(y1.options_sv.length === 3 && y1.options_en.length === 3 && y1.answer === null, "quiz: options A, B and C are shown, the right one is hidden");
+  const yRight = Number((await q(`select answer from party_prompts where id = $1`, [y1.prompt_id]))[0].answer);
+  ok(/Pick an answer/.test(await as(A, () => fails(q(`select party_answer($1, null, 7)`, [yq.room_id])))), "quiz: only A, B or C is accepted");
+  await as(A, () => q(`select party_answer($1, null, $2)`, [yq.room_id, yRight]));
+  ok((await as(B, () => q(`select * from party_answers where round_id = $1`, [y1.id]))).length === 0, "quiz: picks stay secret until the reveal");
+  await as(B, () => q(`select party_answer($1, null, $2)`, [yq.room_id, (yRight + 1) % 3]));
+  const [y1after] = await as(B, () => q(`select * from party_rounds where id = $1`, [y1.id]));
+  const yPts = Object.fromEntries((await as(B, () => q(`select id, score from party_players where room_id = $1`, [yq.room_id]))).map((p) => [p.id, p.score]));
+  ok(y1after.revealed && Number(y1after.answer) === yRight && yPts[yq.player_id] === 1 && yPts[yqB.player_id] === 0, "quiz: the right option is revealed and scores one point");
+  const bank = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and jsonb_array_length(options_en) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'year_quiz'`);
+  ok(bank[0].n >= 40 && bank[0].n === bank[0].good, `quiz: every question in the bank has three options and a valid answer (${bank[0].n})`);
+
+  // TV mode: the screen hosts but does not play.
+  const tv = await as(D, async () => (await q(`select party_create_screen_room('year_quiz') as r`))[0].r);
+  ok(/At least 2 players/.test(await as(D, () => fails(q(`select party_start($1, 10)`, [tv.room_id])))), "tv: the screen alone is not enough to start");
+  const tvA = await join(A, "year_quiz", tv.code, "Lag Röd");
+  const tvB = await join(B, "year_quiz", tv.code, "Lag Blå");
+  await as(D, () => q(`select party_start($1, 10)`, [tv.room_id]));
+  ok(/screen does not answer/.test(await as(D, () => fails(q(`select party_answer($1, null, 0)`, [tv.room_id])))), "tv: the screen can't answer");
+  await as(A, () => q(`select party_answer($1, null, 0)`, [tv.room_id]));
+  ok((await as(D, () => q(`select state from party_rooms where id = $1`, [tv.room_id])))[0].state === "question", "tv: the round waits for every team");
+  await as(B, () => q(`select party_answer($1, null, 1)`, [tv.room_id]));
+  ok((await as(D, () => q(`select state from party_rooms where id = $1`, [tv.room_id])))[0].state === "reveal", "tv: the round is revealed when the teams have answered, without waiting for the screen");
+  ok((await as(D, () => q(`select * from party_answers a join party_rounds r on r.id = a.round_id where r.room_id = $1`, [tv.room_id]))).length === 2, "tv: the screen sees both teams' answers at the reveal");
+  await as(D, () => q(`select party_next($1)`, [tv.room_id]));
+  ok((await as(A, () => q(`select current_round from party_rooms where id = $1`, [tv.room_id])))[0].current_round === 2 && !!tvA.player_id && !!tvB.player_id, "tv: the screen moves the game on");
+
   // Leaving: the host role passes on.
   await as(A, () => q(`select party_leave($1)`, [es.room_id]));
   ok((await as(B, () => q(`select host_player_id from party_rooms where id = $1`, [es.room_id])))[0].host_player_id === esB.player_id, "party: when the host leaves, the next player becomes host");

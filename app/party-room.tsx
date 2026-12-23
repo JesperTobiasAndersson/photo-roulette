@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { AnimatedEntrance } from "../src/components/AnimatedEntrance";
@@ -7,7 +7,7 @@ import { PlayAgainFooter } from "../src/components/PlayAgainFooter";
 import { ShareButton } from "../src/components/ShareButton";
 import { GAMES } from "../src/games/catalog";
 import { LocalScoreboard, PlayerPicker } from "../src/games/local/components";
-import { leaveParty, nextRound, resetParty, revealRound, startParty, submitGuess, voteForPlayer } from "../src/games/party/api";
+import { leaveParty, nextRound, resetParty, revealRound, startParty, submitChoice, submitGuess, voteForPlayer } from "../src/games/party/api";
 import type { PartyGame } from "../src/games/party/types";
 import { usePartyRoom } from "../src/games/party/usePartyRoom";
 import { useI18n, type Language } from "../src/lib/i18n";
@@ -22,9 +22,14 @@ function asString(v: unknown): string {
   return "";
 }
 
-const GAME_INFO: Record<PartyGame, (typeof GAMES)["mostLikely"]> = { most_likely: GAMES.mostLikely, estimate: GAMES.estimate };
-const MIN_PLAYERS: Record<PartyGame, number> = { most_likely: 3, estimate: 2 };
-const ROUND_OPTIONS = ["5", "10", "15"] as const;
+const GAME_INFO: Record<PartyGame, (typeof GAMES)["mostLikely"]> = { most_likely: GAMES.mostLikely, estimate: GAMES.estimate, year_quiz: GAMES.yearQuiz };
+const MIN_PLAYERS: Record<PartyGame, number> = { most_likely: 3, estimate: 2, year_quiz: 2 };
+const ROUND_OPTIONS = ["5", "10", "15", "20", "30"] as const;
+const ROUNDS_FOR: Record<PartyGame, readonly (typeof ROUND_OPTIONS)[number][]> = {
+  most_likely: ["5", "10", "15"],
+  estimate: ["5", "10", "15"],
+  year_quiz: ["10", "20", "30"],
+};
 
 const COPY = {
   en: {
@@ -55,6 +60,9 @@ const COPY = {
     groupPicked: "The group picked",
     nobodyVoted: "Nobody voted this round.",
     correct: "The answer",
+    pickHint: "Pick A, B or C.",
+    screenJoin: (address: string) => `Join on your phone: ${address}`,
+    noAnswer: "No answer",
     noGuess: "No guess",
     off: (d: string) => `off by ${d}`,
     exact: "spot on!",
@@ -103,6 +111,9 @@ const COPY = {
     groupPicked: "Gruppen valde",
     nobodyVoted: "Ingen röstade den här rundan.",
     correct: "Rätt svar",
+    pickHint: "Välj A, B eller C.",
+    screenJoin: (address: string) => `Gå med i mobilen: ${address}`,
+    noAnswer: "Inget svar",
     noGuess: "Ingen gissning",
     off: (d: string) => `${d} fel`,
     exact: "exakt rätt!",
@@ -142,16 +153,41 @@ export default function PartyRoomScreen() {
   const params = useLocalSearchParams();
   const roomId = asString(params.roomId);
   const playerId = asString(params.playerId);
-  const { room, players, round, answers, me, myAnswer, isHost, loading, refresh } = usePartyRoom(roomId, playerId);
+  const { room, players: everyone, round, answers, me, myAnswer, isHost, loading, refresh } = usePartyRoom(roomId, playerId);
+  // TV mode: the screen hosts the room but is not one of the players.
+  const players = useMemo(() => everyone.filter((player) => !player.spectator), [everyone]);
+  const isScreen = !!me?.spectator;
+  const wide = isScreen ? 1000 : undefined;
+  // The screen may be a TV browser, a laptop or a phone mirrored to the TV: scale the text to its width.
+  const { width: windowWidth } = useWindowDimensions();
+  const big = !isScreen ? 1 : windowWidth >= 1000 ? 1.6 : windowWidth >= 700 ? 1.15 : 1;
+
+  // Keep the screen awake while it shows the game (a mirrored phone would otherwise dim and lock).
+  useEffect(() => {
+    if (!isScreen || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    const request = () => {
+      if (document.visibilityState !== "visible") return;
+      (navigator as any).wakeLock.request("screen").then((l: typeof lock) => (lock = l)).catch(() => undefined);
+    };
+    request();
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      document.removeEventListener("visibilitychange", request);
+      lock?.release().catch(() => undefined);
+    };
+  }, [isScreen]);
   const [busy, setBusy] = useState<string | null>(null);
   const [rounds, setRounds] = useState<(typeof ROUND_OPTIONS)[number]>("10");
   const [target, setTarget] = useState<string | null>(null);
   const [guess, setGuess] = useState("");
+  const [choice, setChoice] = useState<number | null>(null);
 
   // A new round starts with an empty answer form.
   useEffect(() => {
     setTarget(null);
     setGuess("");
+    setChoice(null);
   }, [round?.id]);
 
   const run = async (key: string, fn: () => Promise<unknown>) => {
@@ -215,6 +251,7 @@ export default function PartyRoomScreen() {
     const inviteUrl = `${SITE_URL}${game.href}?code=${room.code}`;
     return (
       <Screen
+        maxWidth={wide}
         topBar={topBar}
         footer={
           isHost ? (
@@ -238,6 +275,11 @@ export default function PartyRoomScreen() {
       >
         <Card accent={accent} style={{ alignItems: "center", paddingVertical: space.xl }}>
           <RoomCodeBadge code={room.code} label={copy.roomCode} accent={accent} inviteUrl={inviteUrl} />
+          {isScreen ? (
+            <Text style={{ color: colors.textSecondary, fontSize: 20, lineHeight: 28, fontWeight: "700", textAlign: "center" }}>
+              {copy.screenJoin(`${SITE_URL.replace(/^https?:\/\//, "")}${game.href}`)}
+            </Text>
+          ) : null}
           <View style={{ alignSelf: "stretch" }}>
             <ShareButton label={copy.invite} message={copy.inviteMessage(game.title, room.code)} url={inviteUrl} accentColor={accent} />
           </View>
@@ -245,7 +287,7 @@ export default function PartyRoomScreen() {
         {isHost ? (
           <View style={{ gap: space.sm }}>
             <SectionLabel>{copy.rounds}</SectionLabel>
-            <SegmentedControl value={rounds} onChange={setRounds} accent={accent} options={ROUND_OPTIONS.map((n) => ({ value: n, label: n }))} />
+            <SegmentedControl value={rounds} onChange={setRounds} accent={accent} options={ROUNDS_FOR[room.game].map((n) => ({ value: n, label: n }))} />
           </View>
         ) : null}
         <View style={{ gap: space.sm }}>
@@ -274,6 +316,7 @@ export default function PartyRoomScreen() {
     const byTitles = players.slice().sort((a, b) => b.titles - a.titles || a.seat_order - b.seat_order).filter((p) => p.titles > 0);
     return (
       <Screen
+        maxWidth={wide}
         topBar={topBar}
         footer={<PlayAgainFooter isHost={isHost} onPlayAgain={() => run("again", () => resetParty(roomId))} loading={busy === "again"} accent={accent} newRoomHref={game.href} />}
       >
@@ -310,6 +353,7 @@ export default function PartyRoomScreen() {
 
   const prompt = language === "sv" ? round.text_sv : round.text_en;
   const unit = language === "sv" ? round.unit_sv : round.unit_en;
+  const options = (language === "sv" ? round.options_sv : round.options_en) ?? [];
   const header = (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
       <Chip label={copy.round(round.round_number, room.total_rounds)} color={accent} icon="albums" />
@@ -321,10 +365,61 @@ export default function PartyRoomScreen() {
       {room.game === "most_likely" ? (
         <Text style={[type.caption, { color: accent, textTransform: "uppercase" }]}>{copy.mostLikely}</Text>
       ) : null}
-      <Text style={{ color: colors.text, fontSize: 24, lineHeight: 32, fontWeight: "800" }}>
+      <Text style={{ color: colors.text, fontSize: 24 * big, lineHeight: 32 * big, fontWeight: "800" }}>
         {room.game === "most_likely" ? `${prompt}?` : prompt}
       </Text>
     </Card>
+  );
+  const LETTERS = ["A", "B", "C", "D"];
+  /** Quiz options with their letters; selectable on a phone, plain on the TV, marked at the reveal. */
+  const optionList = (opts: { selected?: number | null; onSelect?: (index: number) => void; right?: number; names?: (index: number) => string[] }) => (
+    <View style={{ gap: space.sm }}>
+      {options.map((option, index) => {
+        const isRight = opts.right === index;
+        const isSelected = opts.selected === index;
+        const tone = isRight ? colors.success : accent;
+        const names = opts.names?.(index) ?? [];
+        return (
+          <Pressable
+            key={option}
+            disabled={!opts.onSelect}
+            onPress={() => opts.onSelect?.(index)}
+            accessibilityRole={opts.onSelect ? "radio" : undefined}
+            accessibilityState={opts.onSelect ? { selected: isSelected } : undefined}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: space.md,
+              minHeight: 60 * big,
+              paddingHorizontal: space.lg,
+              paddingVertical: space.sm,
+              borderRadius: radius.lg,
+              backgroundColor: isRight ? withAlpha(colors.success, 0.16) : isSelected ? withAlpha(accent, 0.18) : colors.surface,
+              borderWidth: 2,
+              borderColor: isRight ? colors.success : isSelected ? accent : colors.border,
+            }}
+          >
+            <View
+              style={{
+                width: 40 * big,
+                height: 40 * big,
+                borderRadius: 20 * big,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: isRight || isSelected ? tone : withAlpha(tone, 0.16),
+              }}
+            >
+              <Text style={{ color: isRight || isSelected ? "#04111D" : tone, fontWeight: "900", fontSize: 18 * big }}>{LETTERS[index]}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.text, fontSize: 18 * big, lineHeight: 24 * big, fontWeight: "800" }}>{option}</Text>
+              {names.length ? <Text style={{ color: colors.textMuted, fontSize: 14 * big, lineHeight: 20 * big }}>{names.join(", ")}</Text> : null}
+            </View>
+            {isRight ? <Ionicons name="checkmark-circle" size={28 * big} color={colors.success} /> : null}
+          </Pressable>
+        );
+      })}
+    </View>
   );
 
   // ---------------------------------------------------------------------------
@@ -332,16 +427,39 @@ export default function PartyRoomScreen() {
   // ---------------------------------------------------------------------------
   if (room.state === "question") {
     const parsed = parseGuess(guess);
-    const canSend = room.game === "most_likely" ? !!target : parsed !== null;
+    const canSend = room.game === "most_likely" ? !!target : room.game === "year_quiz" ? choice !== null : parsed !== null;
     const send = () =>
       run("answer", async () => {
         if (room.game === "most_likely") {
           if (target) await voteForPlayer(roomId, target);
+        } else if (room.game === "year_quiz") {
+          if (choice !== null) await submitChoice(roomId, choice);
         } else {
           if (parsed === null) throw new Error(copy.enterNumber);
           await submitGuess(roomId, parsed);
         }
       });
+    if (isScreen) {
+      return (
+        <Screen
+          maxWidth={wide}
+          topBar={topBar}
+          footer={<Button label={copy.revealNow} icon="eye-outline" accent={accent} loading={busy === "reveal"} onPress={() => run("reveal", () => revealRound(roomId))} />}
+        >
+          <AnimatedEntrance enterKey={`q-${round.id}`} style={{ gap: space.lg }}>
+            {header}
+            {promptCard}
+            {room.game === "year_quiz" ? optionList({}) : null}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+              {players.map((p) => {
+                const done = p.answered_round >= room.current_round;
+                return <Chip key={p.id} label={p.display_name} color={done ? colors.success : colors.textMuted} icon={done ? "checkmark-circle" : "ellipsis-horizontal"} />;
+              })}
+            </View>
+          </AnimatedEntrance>
+        </Screen>
+      );
+    }
     return (
       <Screen
         topBar={topBar}
@@ -362,6 +480,7 @@ export default function PartyRoomScreen() {
                 {copy.sent}
                 {room.game === "most_likely" && myAnswer.target_player_id ? ` (${nameOf(myAnswer.target_player_id)})` : ""}
                 {room.game === "estimate" && myAnswer.number_value !== null ? ` (${formatNumber(Number(myAnswer.number_value), language)})` : ""}
+                {room.game === "year_quiz" && myAnswer.number_value !== null ? ` (${LETTERS[Number(myAnswer.number_value)] ?? ""})` : ""}
               </Text>
             </View>
           ) : null}
@@ -374,6 +493,14 @@ export default function PartyRoomScreen() {
                 onSelect={setTarget}
                 accent={accent}
               />
+            </View>
+          ) : room.game === "year_quiz" ? (
+            <View style={{ gap: space.sm }}>
+              <Text style={[type.small, { color: colors.textMuted }]}>{copy.pickHint}</Text>
+              {optionList({
+                selected: choice ?? (myAnswer?.number_value != null ? Number(myAnswer.number_value) : null),
+                onSelect: setChoice,
+              })}
             </View>
           ) : (
             <TextField
@@ -431,6 +558,17 @@ export default function PartyRoomScreen() {
     ) : (
       <Text style={[type.body, { color: colors.textMuted }]}>{copy.nobodyVoted}</Text>
     );
+  } else if (room.game === "year_quiz") {
+    const right = round.answer === null ? -1 : Number(round.answer);
+    const pickedBy = (index: number) =>
+      players.filter((p) => answers.some((a) => a.player_id === p.id && a.number_value != null && Number(a.number_value) === index));
+    const silent = players.filter((p) => !answers.some((a) => a.player_id === p.id && a.number_value != null));
+    result = (
+      <View style={{ gap: space.sm }}>
+        {optionList({ right, names: (index) => pickedBy(index).map((p) => p.display_name) })}
+        {silent.length ? <Text style={[type.small, { color: colors.textSubtle }]}>{`${copy.noAnswer}: ${silent.map((p) => p.display_name).join(", ")}`}</Text> : null}
+      </View>
+    );
   } else {
     const correct = round.answer === null ? null : Number(round.answer);
     const guesses = players
@@ -482,6 +620,7 @@ export default function PartyRoomScreen() {
 
   return (
     <Screen
+      maxWidth={wide}
       topBar={topBar}
       footer={
         isHost ? (
@@ -494,7 +633,9 @@ export default function PartyRoomScreen() {
       <AnimatedEntrance enterKey={`r-${round.id}`} style={{ gap: space.md }}>
         {header}
         {promptCard}
-        <Chip label={myPoints > 0 ? copy.youScored(myPoints) : copy.noPoints} color={myPoints > 0 ? colors.success : colors.textMuted} icon={myPoints > 0 ? "sparkles" : "remove"} />
+        {isScreen ? null : (
+          <Chip label={myPoints > 0 ? copy.youScored(myPoints) : copy.noPoints} color={myPoints > 0 ? colors.success : colors.textMuted} icon={myPoints > 0 ? "sparkles" : "remove"} />
+        )}
         {result}
         {scoreboard}
       </AnimatedEntrance>

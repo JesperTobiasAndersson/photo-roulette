@@ -23,6 +23,8 @@ type GameEntryScreenProps = {
   notice?: string;
   /** Route of the one-phone ("pass the phone") version, for games that support it. */
   localHref?: string;
+  /** TV mode: this device shows the game on a big screen and the players join on phones. */
+  createScreenRoom?: () => Promise<RoomTarget>;
 };
 
 function asString(v: unknown): string {
@@ -61,7 +63,7 @@ function friendlyError(error: unknown, language: "en" | "sv", mode: "create" | "
   return raw ? `${prefix} (${translate(error)})` : prefix;
 }
 
-export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref }: GameEntryScreenProps) {
+export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref, createScreenRoom }: GameEntryScreenProps) {
   const game = GAMES[gameId];
   const { language, t, translateError } = useI18n();
   const params = useLocalSearchParams();
@@ -100,6 +102,22 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
       setError(friendlyError(err, language, mode, translateError));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const [screenLoading, setScreenLoading] = useState(false);
+  const startScreen = async () => {
+    if (!createScreenRoom) return;
+    setError(null);
+    setScreenLoading(true);
+    try {
+      await ensureSession();
+      router.push((await createScreenRoom()) as any);
+    } catch (err) {
+      console.error(`${game.id} screen room failed`, err);
+      setError(friendlyError(err, language, "create", translateError));
+    } finally {
+      setScreenLoading(false);
     }
   };
 
@@ -224,6 +242,41 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
           />
 
           {notice ? <Text style={{ color: colors.textSubtle, fontSize: 13, lineHeight: 18, textAlign: "center" }}>{notice}</Text> : null}
+        </Card>
+      ) : null}
+
+      {/* Big screen: this device shows the game, teams answer on their phones */}
+      {createScreenRoom ? (
+        <Card accent={accent}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: radius.pill,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: withAlpha(accent, 0.16),
+              }}
+            >
+              <Ionicons name="tv-outline" size={22} color={accent} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[type.bodyStrong, { color: colors.text }]}>{language === "sv" ? "Spela i lag på tv:n" : "Play in teams on the TV"}</Text>
+              <Text style={{ color: colors.textMuted, fontSize: 14, lineHeight: 20 }}>
+                {language === "sv"
+                  ? "Du blir spelledare: frågorna visas på den här skärmen och varje lag svarar i en mobil. Spegla din mobil till tv:n (t.ex. med AirPlay) eller öppna sidan på en dator."
+                  : "You're the game leader: the questions show on this screen and each team answers on one phone. Mirror your phone to the TV (for example with AirPlay) or open the page on a computer."}
+              </Text>
+            </View>
+          </View>
+          <Button
+            label={language === "sv" ? "Visa på den här skärmen" : "Show on this screen"}
+            icon="tv-outline"
+            accent={accent}
+            loading={screenLoading}
+            onPress={startScreen}
+          />
         </Card>
       ) : null}
 

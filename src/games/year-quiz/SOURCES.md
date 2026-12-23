@@ -1,0 +1,64 @@
+# Year quiz 2026: sources
+
+One line per question: the right answer and the two sources it was checked against (December 2026).
+
+- yq26-001 Spain — https://en.wikipedia.org/wiki/2026_FIFA_World_Cup · https://www.aljazeera.com/sports/2026/7/20/mbappe-takes-home-second-golden-boot-spain-sweeps-world-cup-awards
+- yq26-002 France (3–0) — https://www.aljazeera.com/amp/sports/liveblog/2026/6/30/france-vs-sweden-live-fifa-world-cup-2026 · https://www.tv4.se/artikel/2VP3KOh4g6jP3pcla1YDUs/sverige-staells-mot-frankrike-foelj-matchen-haer
+- yq26-003 Norway (18 golds) — https://en.wikipedia.org/wiki/2026_Winter_Olympics · https://www.thestar.com.my/news/world/2026/02/23/final-medal-table-at-milan-cortina-winter-olympics
+- yq26-004 Ebba Andersson — https://www.fis-ski.com/cross-country/news/2025-26/andersson-dominates-to-become-first-olympic-women-s-50km-champion · https://www.nbcolympics.com/news/andersson-pushes-podium-first-womens-50km-diggins-caps-final-olympics
+- yq26-005 Curling — https://www.thestar.com.my/sport/others/2026/02/22/olympics-curling-sweden-beat-switzerland-to-win-women039s-gold · https://www.startribune.com/isabella-and-rasmus-wrana-of-sweden-win-olympic-gold-in-mixed-doubles-curling-beating-us-pair/601579911
+- yq26-006 USA (2–1 OT v Canada) — https://www.nhl.com/news/topic/olympics/united-states-canada-2026-olympics-gold-medal-game-recap-february-22-2026 · https://www.nbcolympics.com/news/team-usa-defeats-canada-overtime-first-gold-mens-hockey-miracle-ice-olympics
+- yq26-007 Harry Kane — https://www.beinsports.com/en-us/soccer/articles/live-ballon-d-or-2026-winners-and-all-awards-2026-10-26 · https://www.complex.com/sports/a/jose-martinez/ballon-dor-2026-winners
+- yq26-008 Tadej Pogačar (fifth win) — https://euronews.com/2026/07/26/tour-de-france-2026-fifth-title-for-tadej-pogacar-van-der-poel-wins-on-champs-elysees · https://www.lbc.co.uk/news/sport/tadej-pogacar-wins-record-equalling-fifth-tour-de-france-title/
+- yq26-009 Kimi Antonelli — https://crash.net/f1/results/1112212/1/formula-1-2026-final-world-championship-standings · https://www.qatar-tribune.com/article/268520/sports/f1-season-ends-with-youngest-ever-champion-and-verstappens-late-surge
+- yq26-010 Andreas Almgren — https://www.letsrun.com/news/2026/11/new-york-city-marathon-mens-results-andreas-almgren-wins-marathon-debut/ · https://www.wfsb.com/2026/11/01/andreas-almgren-wins-mens-race-nyc-marathon-debut-sheila-chepkirui-wins-womens-race/
+- yq26-011 6.31 m (Uppsala, 12 March) — https://worldathletics.org/competitions/world-athletics-indoor-tour/news/duplantis-breaks-world-pole-vault-record-in-uppsala · https://www.skysports.com/athletics/news/12040/13519023/mondo-duplantis-pole-vaulter-sets-15th-world-record-as-he-registers-jump-of-6-31m-in-sweden
+- yq26-012 Finland (1–0 OT v Switzerland) — https://www.nhl.com/news/world-championship-recap-31-05-26 · https://www.ajc.com/news/2026/05/finland-beats-switzerland-1-0-in-overtime-to-win-mens-ice-hockey-world-championship/
+- yq26-013 Bulgaria — https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2026 · https://www.rte.ie/entertainment/2026/0516/1573733-bulgaria-wins-eurovision-song-contest-in-vienna/
+- yq26-014 Vienna — https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2026 · https://www.irishtimes.com/world/europe/2026/05/17/eurovision-2026-bulgaria-pip-israel-at-the-post-to-win-in-vienna/
+- yq26-015 Felicia — https://www.svt.se/kultur/felicia-vinner-melodifestivalen-2026 · https://eurovisionworld.com/esc/sweden-felicia-wins-melodifestivalen-2026-with-my-system
+- yq26-016 20th (51 points) — https://www.tv4.se/artikel/tt-260517-escuppfoljning1-99720991/felicia-om-forlusten-kommer-inte-ga-i-ide-och-do · https://eurovoix.com/2026/05/18/sweden-lowest-eurovision-final-viewers-since-2010/
+- yq26-017 One Battle After Another — https://en.wikipedia.org/wiki/98th_Academy_Awards · https://www.cbsnews.com/live-updates/oscar-winners-2026-list/
+- yq26-018 Jessie Buckley — https://en.wikipedia.org/wiki/98th_Academy_Awards · https://www.irishtimes.com/culture/film/2026/03/16/oscars-2026-full-list-of-winners-including-jessie-buckley-and-richard-baneham/
+- yq26-019 KPop Demon Hunters — https://en.wikipedia.org/wiki/98th_Academy_Awards · https://www.cbsnews.com/live-updates/oscar-winners-2026-list/
+- yq26-020 Eagles of the Republic — https://www.moviezine.se/nyheter/alla-vinnarna-pa-guldbaggegalan-2026 · https://www.screendaily.com/news/eagles-of-the-republic-flies-high-at-swedens-guldbagge-awards/5212833.article
+- yq26-021 Bad Bunny — https://www.npr.org/2026/02/01/nx-s1-5693046/2026-grammy-awards-full-list-winners-nominees · https://grammy.com/news/2026-grammys-nominations-full-winners-nominees-list
+- yq26-022 The Pitt — https://www.aljazeera.com/news/2026/9/15/emmy-winners-2026-widows-bay-and-the-pitt-dominate · https://www.cbsnews.com/live-updates/2026-emmy-awards-winners-list/
+- yq26-023 Sinners — https://en.wikipedia.org/wiki/98th_Academy_Awards · https://abcnews.com/culture/story/oscars-2026-full-winners-list/?id=130769299
+- yq26-024 Carina Bergfeldt — https://www.svt.se/kultur/nu-presenteras-vem-som-blir-arets-julvard-2026 · https://www.tv4.se/artikel/6le4UTBI1fLr0uZ6ZFWuBl/carina-bergfeldt-blir-arets-julvaerd
+- yq26-025 The Social Democrats (28.0 %, 99 seats) — https://sv.wikipedia.org/wiki/Riksdagsvalet_i_Sverige_2026 · https://www.riksdagen.se/en/news/articles/2026/sep/19/the-new-riksdag-after-the-elections_cmsad780a37-f1ae-4d47-a4a7-b6ea2a69a21een/
+- yq26-026 84.9 % (84.89) — https://sv.wikipedia.org/wiki/Riksdagsvalet_i_Sverige_2026 · https://www.tv4.se/artikel/tt-260919-valroster1-ea11dc1b/valet-slutraknat-var-tredje-riksdagsledamot-ny
+- yq26-027 13 September — https://sv.wikipedia.org/wiki/Riksdagsvalet_i_Sverige_2026 · https://www.val.se/english/election-results/elections-to-the-riksdag-and-regional-and-municipal-councils/election-results-2026
+- yq26-028 Ulf Kristersson — https://www.riksdagen.se/sv/aktuellt/aktuelltnotiser/_cms40110c18-74aa-4e0b-a28e-19df166633dbsv · https://www.tv4.se/artikel/7Isg4WQwVkQS0qFccouvAd/klart-kristersson-vald-till-statsminister
+- yq26-029 Mobile phone ban — https://www.regeringen.se/pressmeddelanden/2026/08/mobilfri-skolstart-for-sveriges-elever/ · https://www.riksdagen.se/en/news/articles/2026/jun/3/improved-conditions-for-security-and-a-calm-study_cmse75d0bfc-9f16-4334-bed2-908c45e3203aen/
+- yq26-030 80 — https://www.svt.se/nyheter/inrikes/kung-carl-xvi-gustaf-fyller-80-ar-sa-firas-han · https://www.kungahuset.se/english/archive/press-releases/2026-01-07-their-majesties-to-be-celebrated-during-2026
+- yq26-031 Golden wedding (50 years) — https://www.tv4.se/artikel/5syv2j5lTjKZurDwJE9mj4/kungaparet-firar-guldbroellop-festligheter-hela-dagen-i-stockholm · https://www.svt.se/nyheter/inrikes/kungaparets-guldbrollop-2026-har-ar-halltiderna
+- yq26-032 The Dala horse — https://via.tt.se/pressmeddelande/4627717/dalahasten-far-skyddad-geografisk-beteckning-i-eu?lang=sv · https://www.sverigesradio.se/artikel/swedens-dala-horse-receives-eu-protection-status
+- yq26-033 The football World Cup — https://blog.google/intl/sv-se/produkter/har-ar-svenskarnas-soktrender-pa-google-2026/ · https://www.tv4.se/artikel/4qcelY6bssXO6fHTbzKfcV/detta-googlade-svenskarna-mest-pa-i-ar
+- yq26-034 A race bib for a fun run — https://efn.se/klart-startnumret-ar-arets-julklapp · https://placera.se/nyheter/arets-julklapp-ar-startnumret-till-ett-motionslopp-2026-11-18
+- yq26-035 IK Sirius — https://www.flashscore.com/news/soccer-allsvenskan-sirius-win-allsvenskan-on-dramatic-final-day-as-hammarby-throw-title-away/fglVIBvh/ · https://www.tv4.se/artikel/6PszNEzCiMIPsj46dAld1/hammarby-missar-guldet-efter-foerlust-mot-vaesteras
+- yq26-036 Ice hockey — https://www.nhl.com/news/on-tap-world-junior-championship-news-and-notes-january-5-2026 · https://sv.wikipedia.org/wiki/2026
+- yq26-037 Around the Moon — https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage · https://en.wikipedia.org/wiki/2026_in_science
+- yq26-038 Apollo 13 — https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage · https://www.nbcchicago.com/news/national-international/artemis-ii-astronauts-returns-earth-historic-moon-mission/3920915/
+- yq26-039 Canada — https://www.nbcchicago.com/news/national-international/artemis-ii-astronauts-returns-earth-historic-moon-mission/3920915/ · https://aerospaceamerica.aiaa.org/perfect-bullseye-splashdown-caps-artemis-ii-lunar-mission/
+- yq26-040 Voyager 1 — https://www.jpl.nasa.gov/news/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/ · https://www.itv.com/news/2026-11-19/nasas-voyager-1-phones-home-from-one-light-day-away
+- yq26-041 Spain — https://www.npr.org/2026/08/13/g-s1-138556/spain-solar-eclipse · https://www.pbs.org/newshour/world/photos-millions-gather-to-watch-europes-first-total-solar-eclipse-in-decades
+- yq26-042 SpaceX — https://www.euronews.com/business/2026/06/12/spacex-makes-its-nasdaq-debut-after-the-largest-public-offering-in-history · https://www.sbs.com.au/news/article/musk-becomes-first-trillionaire-in-history-as-spacex-shares-soar/dnckyauop
+- yq26-043 Grand Theft Auto VI — https://aa.com.tr/en/science-technology/grand-theft-auto-6-breaks-entertainment-launch-record-with-379b-in-first-day-sales/4134139 · https://www.businesstoday.com.my/2026/11/23/gta-6-breaks-entertainment-launch-record-with-us3-8-billion-in-sales/
+- yq26-044 At the South Pole (Halzen, IceCube) — https://en.wikipedia.org/wiki/2026_Nobel_Prizes · https://www.nobelprize.org/uploads/2026/11/Slideshow_All_NobelPrizes_2026_NobelPrizeLessons.pdf
+- yq26-045 Light (optogenetics) — https://en.wikipedia.org/wiki/2026_Nobel_Prizes · https://www.nobelprize.org/prizes/info/all-nobel-prizes/
+- yq26-046 Nancy Grace Roman — https://science.nasa.gov/blogs/roman/2026/08/30/nasas-roman-space-telescope-launches/ · https://www.npr.org/2026/08/30/nx-s1-5948814/launch-nancy-grace-roman-space-telescope
+- yq26-047 iPhone Duo — https://thenextweb.com/news/apple-iphone-duo-foldable-1999-price · https://bgr.com/2254151/apple-iphone-duo-foldable-price-release-date-specs
+- yq26-048 Dario Amodei — https://www.cp24.com/news/world/2026/12/10/time-magazine-names-its-person-of-the-year-for-2026/ · https://abc7news.com/story/anthropic-ceo-san-francisco-native-dario-amodei-named-times-2026-person-year/20142185/
+- yq26-049 Navi Pillay — https://www.nobelprize.org/prizes/peace/2026/press-release/ · https://www.heart.co.uk/news/uk-world/former-un-human-rights-chief-navi-pillay-wins/
+- yq26-050 Anne Carson — https://www.nobelprize.org/prizes/literature/2026/press-release/ · https://www.aljazeera.com/amp/news/2026/10/8/canadian-anne-carson-wins-2026-nobel-prize-in-literature
+- yq26-051 Bulgaria — https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html · https://www.banque-france.fr/en/press-release/bulgaria-introduces-euro
+- yq26-052 Kevin Warsh — https://www.cbsnews.com/news/kevin-warsh-sworn-in-federal-reserve-chair/ · https://aljazeera.com/economy/2026/5/22/kevin-warsh-sworn-in-as-new-us-fed-chair
+- yq26-053 The Democrats won both chambers — https://www.kuow.org/npr-news/2026-11-03/democrats-win-full-control-of-congress-ushering-in-a-new-era-of-divided-government · https://www.alaskasnewssource.com/2026/11/03/midterm-elections-coming-close-voters-pass-judgment-trumps-second-term/
+- yq26-054 Andy Burnham — https://www.npr.org/2026/07/19/nx-s1-5895993/andy-burnham-prime-minister-keir-starmer · https://www.itv.com/news/2026-07-21/how-andy-burnhams-first-day-as-prime-minister-unfolded
+- yq26-055 Péter Magyar — https://www.aljazeera.com/news/2026/5/9/peter-magyar-sworn-in-as-hungarys-pm-ending-orbans-16-years-in-power · https://www.euronews.com/2026/05/09/peter-magyar-sworn-in-as-hungarys-new-prime-minister-after-landslide-april-election-victor
+- yq26-056 Sagrada Família — https://www.cp24.com/news/world/2026/02/20/barcelonas-sagrada-familia-reaches-its-peak-with-the-completion-of-its-soaring-central-tower/ · https://www.nationalgeographic.com/culture/article/sagrada-familia-barcelona-tower-complete
+- yq26-057 Turkey (Antalya) — https://www.carbonbrief.org/cop31-key-outcomes-agreed-at-the-un-climate-talks-in-antalya- · https://enb.iisd.org/antalya-un-climate-change-conference-cop31-22Nov2026
+- yq26-058 250 — https://en.wikipedia.org/wiki/United_States_Semiquincentennial · https://www.america250.org/
+- yq26-059 Mette Frederiksen — https://www.svt.se/nyheter/utrikes/danmark-presenterar-ny-regering · https://lex.dk/Regeringen_Mette_Frederiksen_III
+- yq26-060 Brazil (hosts: USA, Canada, Mexico) — https://en.wikipedia.org/wiki/2026_FIFA_World_Cup · https://www.espn.com/soccer/story/_/id/49397919/kylian-mbappe-wins-golden-boot-2026-world-cup-lionel-messi-goalless-final

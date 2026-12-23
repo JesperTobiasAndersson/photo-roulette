@@ -6,7 +6,7 @@
 //   node tests/e2e/party.mjs
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, createRoom, joinRoom, launch, phone, reporter, summarizePhoneIssues, tap, text, waitForText } from "../lib.mjs";
+import { BASE, ROOT, createRoom, joinRoom, launch, phone, readRoomCode, reporter, summarizePhoneIssues, tap, text, waitForText } from "../lib.mjs";
 
 const { ESTIMATE_QUESTIONS } = await import("../../src/games/estimate/data.ts");
 const BY_SV = new Map(ESTIMATE_QUESTIONS.map((q) => [q.sv, q]));
@@ -117,6 +117,53 @@ try {
     await Promise.all(G.phones.map((p) => waitForText(p, /Spelet är slut/)));
     R.ok(/Vinnare: E2E Dag/.test(await text(C)), "closest wins: the exact guesser wins");
     await shot(C, "cw-ended");
+  }
+
+  // -------------------------------------------------------------------------
+  // Quiz 2026 in TV mode: one screen shows the questions, two teams answer A/B/C on phones
+  // -------------------------------------------------------------------------
+  {
+    const { YEAR_QUIZ_QUESTIONS } = await import("../../src/games/year-quiz/data.ts");
+    const tv = await phone(browser, "TV");
+    await tv.setViewport({ width: 1280, height: 720 });
+    await tv.goto(`${BASE}/quiz-2026`, { waitUntil: "load" });
+    await tap(tv, "Visa på den här skärmen");
+    await tv.waitForFunction(() => location.pathname.includes("party-room"), { timeout: 30000 });
+    await waitForText(tv, /Rumskod/i);
+    const code = await readRoomCode(tv);
+    R.ok(/^[A-Z2-9]{4}$/.test(code ?? "") && /Gå med i mobilen/.test(await text(tv)), `quiz tv: the screen shows the room code (${code})`);
+    const red = await phone(browser, "Lag Röd");
+    const blue = await phone(browser, "Lag Blå");
+    all.push(tv, red, blue);
+    for (const p of [red, blue]) await joinRoom(p, "/quiz-2026", "/party-room", code, p.name);
+    await waitForText(tv, /Lag Blå/);
+    R.ok(!/TV/.test((await text(red)).replace(/tv:n/g, "")), "quiz tv: the screen is not listed as a player");
+    await shot(tv, "quiz-tv-lobby");
+    await tap(tv, "10");
+    await tap(tv, "Starta spelet");
+    for (let round = 1; round <= 10; round++) {
+      await Promise.all([tv, red, blue].map((p) => waitForText(p, new RegExp(`Runda ${round}/10`))));
+      const shown = await text(tv);
+      const question = YEAR_QUIZ_QUESTIONS.find((q) => shown.includes(q.sv));
+      R.ok(!!question && question.optionsSv.every((o) => shown.includes(o)), `quiz tv r${round}: the screen shows a known question with A, B and C`, shown.slice(0, 120));
+      if (!question) break;
+      R.ok(!/Skicka svar/.test(shown), `quiz tv r${round}: the screen has no answer button`);
+      if (round === 1) await shot(tv, "quiz-tv-question");
+      // Red always answers right, Blue always wrong.
+      await tap(red, question.optionsSv[question.answer]);
+      await tap(red, "Skicka svar");
+      await tap(blue, question.optionsSv[(question.answer + 1) % 3]);
+      await tap(blue, "Skicka svar");
+      await Promise.all([tv, red, blue].map((p) => waitForText(p, /Poängtavla/i)));
+      if (round === 1) {
+        R.ok(/Du fick \+1/.test(await text(red)) && /Inga poäng/.test(await text(blue)), "quiz tv: the right answer scores, the wrong one doesn't");
+        await shot(tv, "quiz-tv-reveal");
+      }
+      await tap(tv, round === 10 ? "Visa resultatet" : "Nästa runda");
+    }
+    await Promise.all([tv, red, blue].map((p) => waitForText(p, /Spelet är slut/)));
+    R.ok(/Vinnare: Lag Röd/.test(await text(tv)), "quiz tv: Lag Röd wins 10–0");
+    await shot(tv, "quiz-tv-ended");
   }
 
   summarizePhoneIssues(R.ok, all);

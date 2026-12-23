@@ -1,5 +1,5 @@
 /** Round-based party games that share the party_* tables. */
-export type PartyGame = "most_likely" | "estimate";
+export type PartyGame = "most_likely" | "estimate" | "year_quiz";
 export type PartyState = "lobby" | "question" | "reveal" | "ended";
 
 export type PartyRoomDto = {
@@ -22,6 +22,8 @@ export type PartyPlayerDto = {
   titles: number;
   /** Last round this player answered. */
   answered_round: number;
+  /** TV mode: the screen that hosts and shows the game but does not play. */
+  spectator: boolean;
 };
 
 export type PartyRoundDto = {
@@ -33,7 +35,10 @@ export type PartyRoundDto = {
   text_en: string;
   unit_sv: string;
   unit_en: string;
-  /** Closest Wins: set when the round is revealed. */
+  /** Quiz: the options (A, B, C), in display order. */
+  options_sv: string[] | null;
+  options_en: string[] | null;
+  /** Closest Wins: the right number; Quiz: the index of the right option. Set when the round is revealed. */
   answer: number | null;
   revealed: boolean;
 };

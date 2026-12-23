@@ -341,6 +341,27 @@ try {
   R.ok(/Vinnare: Bo/.test(await text(page)), "closest wins: Bo wins with 5 points");
 
   // -------------------------------------------------------------------------
+  // Quiz 2026 (A/B/C)
+  // -------------------------------------------------------------------------
+  const { YEAR_QUIZ_QUESTIONS } = await import("../../src/games/year-quiz/data.ts");
+  await openLocal(page, "/quiz-2026", "/quiz-2026-local");
+  await tap(page, "10");
+  await tap(page, "Starta spelet");
+  for (let i = 1; i <= 10; i++) {
+    await waitForText(page, new RegExp(`Fråga ${i}/10`));
+    const shown = await text(page);
+    const question = YEAR_QUIZ_QUESTIONS.find((q) => shown.includes(q.sv));
+    R.ok(!!question && question.optionsSv.every((o) => shown.includes(o)) && /A[\s\S]*B[\s\S]*C/.test(shown), `quiz 2026: question ${i} with options A, B and C`, shown.slice(0, 100));
+    await tap(page, "Visa svaret");
+    await waitForText(page, /Vem hade rätt/);
+    await tap(page, "Cleo");
+    await tap(page, i === 10 ? "Avsluta spelet" : "Nästa fråga");
+  }
+  await waitForText(page, /Spelet är slut/);
+  R.ok(/Vinnare: Cleo/.test(await text(page)), "quiz 2026: Cleo wins with 10 points");
+  await shot(page, "quiz-2026-ended");
+
+  // -------------------------------------------------------------------------
   // Charades (one phone only; the clock is moved forward instead of waiting 30 s)
   // -------------------------------------------------------------------------
   await page.goto(`${BASE}/charades`, { waitUntil: "load" });

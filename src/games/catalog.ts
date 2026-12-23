@@ -2,7 +2,7 @@ import type { Language } from "../lib/i18n";
 import type { GameArtwork } from "../ui/components";
 import { gameAccents } from "../ui/theme";
 
-export type GameId = "memematch" | "mafia" | "imposter" | "chicago" | "musicQuiz" | "trivia" | "mostLikely" | "estimate" | "charades";
+export type GameId = "memematch" | "mafia" | "imposter" | "chicago" | "musicQuiz" | "trivia" | "mostLikely" | "estimate" | "charades" | "yearQuiz";
 
 type Localized<T> = Record<Language, T>;
 
@@ -422,6 +422,50 @@ export const GAMES: Record<GameId, GameInfo> = {
     keywords: ["charades game", "charades words", "acting game for parties", "one phone party game"],
     related: ["mostLikely", "imposter"],
   },
+  yearQuiz: {
+    id: "yearQuiz",
+    href: "/quiz-2026",
+    title: "Quiz 2026",
+    accent: gameAccents.yearQuiz,
+    icon: { glyph: "sparkles" },
+    players: "2–20",
+    tagline: {
+      en: "What do you remember of 2026? The big quiz of the year, perfect for New Year's Eve.",
+      sv: "Vad minns du av 2026? Årets stora quiz, perfekt till nyårsafton.",
+    },
+    howTo: {
+      en: [
+        "A question about 2026 appears with answers A, B and C.",
+        "Every player or team picks an answer on a phone. Nobody sees the others' picks until all are in.",
+        "One point per right answer. Who remembers the year best?",
+      ],
+      sv: [
+        "En fråga om 2026 dyker upp med svaren A, B och C.",
+        "Varje spelare eller lag väljer ett svar i en mobil. Ingen ser de andras val förrän alla har svarat.",
+        "Ett poäng per rätt svar. Vem minns året bäst?",
+      ],
+    },
+    about: {
+      en: [
+        "Quiz 2026 is the year in review as a game: sport, music and film, Sweden, science and the world, with three answers to choose from. Every answer has been checked against at least two sources.",
+        "Play it on New Year's Eve in teams: put the questions on the TV and let each team answer on one phone. It also works with everyone on their own phone, or on a single phone.",
+      ],
+      sv: [
+        "Quiz 2026 är årskrönikan som spel: sport, musik och film, Sverige, vetenskap och världen, med tre svarsalternativ. Varje svar är kontrollerat mot minst två källor.",
+        "Spela på nyårsafton i lag: visa frågorna på tv:n och låt varje lag svara i en mobil. Det går också att spela med varsin mobil, eller på en enda telefon.",
+      ],
+    },
+    seoTitle: {
+      en: "Quiz 2026 | The Year in Review Quiz for New Year's Eve",
+      sv: "Quiz 2026 | Årets quiz till nyårsafton",
+    },
+    seoDescription: {
+      en: "Play Quiz 2026 on Picklo: a free multiple-choice quiz about the year 2026, for New Year's Eve with room codes or on one shared phone.",
+      sv: "Spela Quiz 2026 på Picklo: ett gratis nyårsquiz med frågor om året 2026 att spela i lag på tv:n, med rumskod eller på en delad telefon.",
+    },
+    keywords: ["nyårsquiz 2026", "quiz om året 2026", "new year's eve quiz", "year in review quiz"],
+    related: ["estimate", "mostLikely"],
+  },
 };
 
-export const GAME_ORDER: GameId[] = ["imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];
+export const GAME_ORDER: GameId[] = ["yearQuiz", "imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];
