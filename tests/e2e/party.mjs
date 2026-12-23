@@ -60,6 +60,7 @@ try {
         // The host shows the result before Cid has voted.
         await tap(A, names[2]);
         await tap(A, "Skicka svar");
+        await waitForText(A, /Svaret är skickat/);
         await tap(A, "Visa resultatet nu");
       } else {
         // Ada and Bea vote for Cid, Cid votes for Ada: Ada and Bea score, Cid gets the title.

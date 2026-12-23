@@ -397,6 +397,67 @@ try {
   await shot(page, "charades-ended");
 
   // -------------------------------------------------------------------------
+  // Copycat (teams impersonate the person on the screen; own names can be added)
+  // -------------------------------------------------------------------------
+  await page.goto(`${BASE}/copycat`, { waitUntil: "load" });
+  await waitForText(page, /Ni behöver bara en telefon/);
+  await tap(page, "Spela");
+  await page.waitForFunction(() => location.pathname === "/copycat-local", { timeout: 20000 });
+  await wait(600);
+  for (const team of ["Lag Röd", "Lag Blå"]) {
+    await typeVisible(page, team);
+    await tap(page, "Lägg till");
+    await wait(150);
+  }
+  // Only the group's own names, so the test knows what can come up.
+  await tap(page, "Svenska kändisar", { contains: true });
+  await tap(page, "Världskändisar", { contains: true });
+  R.ok(/Välj ett paket eller lägg till egna namn/.test(await text(page)), "copycat: needs a pack or own names");
+  const area = await page.evaluateHandle(() => [...document.querySelectorAll("textarea")].find((el) => el.offsetParent !== null));
+  await area.asElement().type("Morfar Olle\nMoster Greta\nChefen");
+  await tap(page, "2");
+  await tap(page, "Starta spelet");
+  const cameUp = new Set();
+  for (let turn = 1; turn <= 4; turn++) {
+    await waitForText(page, new RegExp(`Tur ${turn}/4`));
+    await tap(page, "Starta");
+    await waitForText(page, /Tid kvar/i);
+    const shown = await text(page);
+    const name = ["Morfar Olle", "Moster Greta", "Chefen"].find((n) => shown.includes(n));
+    R.ok(!!name, `copycat: turn ${turn} shows one of the group's own names`, shown.slice(0, 80));
+    cameUp.add(name);
+    await tap(page, turn % 2 === 1 ? "Rätt" : "Hoppa över");
+    await wait(150);
+    await page.evaluate(() => {
+      const key = "picklo_local_game_copycat";
+      const g = JSON.parse(localStorage.getItem(key));
+      g.endsAt = Date.now() - 1000;
+      localStorage.setItem(key, JSON.stringify(g));
+    });
+    await page.reload({ waitUntil: "load" });
+    await waitForText(page, /Tiden är slut/);
+    await tap(page, turn === 4 ? "Visa resultatet" : "Nästa lag");
+  }
+  await waitForText(page, /Spelet är slut/);
+  R.ok(cameUp.size === 3, "copycat: no name repeats before all have come up", [...cameUp].join(", "));
+  R.ok(/Lag Röd vinner/.test(await text(page)), "copycat: Lag Röd wins 2–0");
+
+  // A built-in celebrity comes with a photo.
+  await tap(page, "Byt lag eller namn");
+  await tap(page, "Svenska kändisar", { contains: true });
+  await tap(page, "Starta spelet");
+  await tap(page, "Starta");
+  await waitForText(page, /Tid kvar/i);
+  await wait(1500);
+  let photos = 0;
+  for (let i = 0; i < 6 && !photos; i++) {
+    photos = await page.evaluate(() => [...document.querySelectorAll("img")].filter((img) => img.offsetParent !== null && img.src.includes("wikimedia") && img.naturalWidth > 0).length);
+    if (!photos) { await tap(page, "Hoppa över"); await wait(1500); }
+  }
+  R.ok(photos > 0, "copycat: celebrities are shown with a photo");
+  await shot(page, "copycat-acting");
+
+  // -------------------------------------------------------------------------
   // English UI
   // -------------------------------------------------------------------------
   const en = await phone(browser, "english-phone", { language: "en" });

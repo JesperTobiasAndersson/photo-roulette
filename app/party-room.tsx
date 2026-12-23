@@ -519,7 +519,7 @@ export default function PartyRoomScreen() {
         footer={
           <>
             <Button label={myAnswer ? copy.change : copy.send} icon="send" accent={accent} loading={busy === "answer"} disabled={!canSend} onPress={send} />
-            {isHost ? <Button label={copy.revealNow} variant="ghost" size="md" loading={busy === "reveal"} onPress={() => run("reveal", () => revealRound(roomId))} /> : null}
+            {isHost ? <Button label={copy.revealNow} variant="ghost" size="md" loading={busy === "reveal"} disabled={!!busy} onPress={() => run("reveal", () => revealRound(roomId))} /> : null}
           </>
         }
       >

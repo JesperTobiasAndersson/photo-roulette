@@ -38,12 +38,15 @@ export function PlayerNamesEditor({
   min,
   max,
   accent,
+  teams,
 }: {
   names: string[];
   onChange: (names: string[]) => void;
   min: number;
   max: number;
   accent: string;
+  /** Teams instead of players (changes the labels). */
+  teams?: boolean;
 }) {
   const { language } = useI18n();
   const sv = language === "sv";
@@ -58,7 +61,7 @@ export function PlayerNamesEditor({
       return;
     }
     if (names.length >= max) {
-      setError(sv ? `Max ${max} spelare.` : `At most ${max} players.`);
+      setError(teams ? (sv ? `Max ${max} lag.` : `At most ${max} teams.`) : sv ? `Max ${max} spelare.` : `At most ${max} players.`);
       return;
     }
     onChange([...names, name]);
@@ -68,7 +71,7 @@ export function PlayerNamesEditor({
 
   return (
     <View style={{ gap: space.sm }}>
-      <SectionLabel right={<Chip label={`${names.length}`} color={accent} icon="people" />}>{sv ? "Spelare" : "Players"}</SectionLabel>
+      <SectionLabel right={<Chip label={`${names.length}`} color={accent} icon="people" />}>{teams ? (sv ? "Lag" : "Teams") : sv ? "Spelare" : "Players"}</SectionLabel>
 
       {names.map((name, index) => (
         <View
@@ -109,7 +112,7 @@ export function PlayerNamesEditor({
               setDraft(value);
               if (error) setError(null);
             }}
-            placeholder={sv ? "Spelarens namn" : "Player name"}
+            placeholder={teams ? (sv ? "Lagets namn" : "Team name") : sv ? "Spelarens namn" : "Player name"}
             maxLength={MAX_NAME}
             returnKeyType="done"
             blurOnSubmit={false}
@@ -123,7 +126,9 @@ export function PlayerNamesEditor({
 
       {names.length < min ? (
         <Text style={[type.small, { color: colors.warning }]}>
-          {sv ? `Minst ${min} spelare behövs (${names.length}/${min}).` : `At least ${min} players are needed (${names.length}/${min}).`}
+          {teams
+            ? sv ? `Minst ${min} lag behövs (${names.length}/${min}).` : `At least ${min} teams are needed (${names.length}/${min}).`
+            : sv ? `Minst ${min} spelare behövs (${names.length}/${min}).` : `At least ${min} players are needed (${names.length}/${min}).`}
         </Text>
       ) : null}
     </View>

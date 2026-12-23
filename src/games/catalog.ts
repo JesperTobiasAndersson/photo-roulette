@@ -2,7 +2,7 @@ import type { Language } from "../lib/i18n";
 import type { GameArtwork } from "../ui/components";
 import { gameAccents } from "../ui/theme";
 
-export type GameId = "memematch" | "mafia" | "imposter" | "chicago" | "musicQuiz" | "trivia" | "mostLikely" | "estimate" | "charades" | "yearQuiz";
+export type GameId = "memematch" | "mafia" | "imposter" | "chicago" | "musicQuiz" | "trivia" | "mostLikely" | "estimate" | "charades" | "yearQuiz" | "copycat";
 
 type Localized<T> = Record<Language, T>;
 
@@ -466,6 +466,50 @@ export const GAMES: Record<GameId, GameInfo> = {
     keywords: ["nyårsquiz 2026", "quiz om året 2026", "new year's eve quiz", "year in review quiz"],
     related: ["estimate", "mostLikely"],
   },
+  copycat: {
+    id: "copycat",
+    href: "/copycat",
+    title: "Copycat",
+    accent: gameAccents.copycat,
+    icon: { glyph: "happy" },
+    players: "4–16",
+    tagline: {
+      en: "Impersonate the celebrity on the TV. Your teammate, back to the screen, guesses who.",
+      sv: "Härma kändisen på tv:n. Lagkamraten sitter med ryggen mot skärmen och gissar vem.",
+    },
+    howTo: {
+      en: [
+        "Pair up in teams of two and mirror one phone to the TV.",
+        "One teammate faces the screen and impersonates the person shown; the other, back to the TV, guesses.",
+        "The game leader taps \"Got it\" or \"Skip\". Most right answers when the turns are up wins.",
+      ],
+      sv: [
+        "Dela upp er i lag om två och spegla en mobil till tv:n.",
+        "En i laget sitter vänd mot skärmen och härmar personen som visas; den andra sitter med ryggen mot tv:n och gissar.",
+        "Spelledaren trycker \"Rätt\" eller \"Hoppa över\". Flest rätt när turerna är slut vinner.",
+      ],
+    },
+    about: {
+      en: [
+        "Copycat is an impersonation game for pairs: a name and a photo appear on the screen, and one teammate has to become that person, with voice, walk and catchphrases but never the name, while the other guesses with their back to the TV.",
+        "It comes with Swedish and international celebrities, and you can add names of your own (grandpa, your boss, the neighbour) that are saved only on your phone.",
+      ],
+      sv: [
+        "Copycat är en härmlek för par: ett namn och en bild dyker upp på skärmen, och en i laget ska bli den personen, med röst, gångstil och klassiska repliker men aldrig namnet, medan den andra gissar med ryggen mot tv:n.",
+        "Spelet har svenska och internationella kändisar, och ni kan lägga till egna namn (morfar, chefen, grannen) som bara sparas i din mobil.",
+      ],
+    },
+    seoTitle: {
+      en: "Copycat | Celebrity Impersonation Party Game for Teams",
+      sv: "Copycat | Härma kändisar – partyspel i lag",
+    },
+    seoDescription: {
+      en: "Play Copycat on Picklo: impersonate celebrities shown on the TV while your teammate guesses. Free team party game with a timer, photos and your own names.",
+      sv: "Spela Copycat på Picklo: härma kändisar som visas på tv:n medan lagkamraten gissar. Gratis partyspel i lag med timer, bilder och egna namn.",
+    },
+    keywords: ["härma kändisar spel", "impersonation game", "celebrity guessing game", "partyspel i lag"],
+    related: ["charades", "yearQuiz"],
+  },
 };
 
-export const GAME_ORDER: GameId[] = ["yearQuiz", "imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];
+export const GAME_ORDER: GameId[] = ["yearQuiz", "copycat", "imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];
