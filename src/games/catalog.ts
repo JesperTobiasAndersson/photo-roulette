@@ -76,7 +76,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     title: "Mafia",
     accent: gameAccents.mafia,
     icon: require("../../assets/mafia.webp"),
-    players: "5–20",
+    players: "4–20",
     tagline: {
       en: "Secret roles, night kills and day votes. No narrator needed.",
       sv: "Hemliga roller, nattmord och dagröstning. Ingen spelledare behövs.",
@@ -120,7 +120,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     title: "Imposter",
     accent: gameAccents.imposter,
     icon: require("../../assets/imposter.webp"),
-    players: "4–12",
+    players: "3–12",
     tagline: {
       en: "Everyone shares a secret word, except the imposter.",
       sv: "Alla delar ett hemligt ord, utom impostern.",
@@ -295,7 +295,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     href: "/most-likely",
     title: "Most Likely",
     accent: gameAccents.mostLikely,
-    icon: { glyph: "hand-left" },
+    icon: { emoji: "🫵", from: "#F9A8D4", to: "#BE185D" },
     players: "3–20",
     tagline: {
       en: "Who's most likely to…? Vote for a friend and see who the group picked.",
@@ -339,7 +339,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     href: "/closest-wins",
     title: "Closest Wins",
     accent: gameAccents.estimate,
-    icon: { glyph: "speedometer" },
+    icon: { emoji: "🎯", from: "#5EEAD4", to: "#0F766E" },
     players: "2–20",
     tagline: {
       en: "Nobody knows the exact answer. Guess the number, closest wins.",
@@ -383,7 +383,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     href: "/charades",
     title: "Charades",
     accent: gameAccents.charades,
-    icon: { glyph: "body" },
+    icon: { emoji: "🤸", from: "#BEF264", to: "#4D7C0F" },
     players: "4–20",
     tagline: {
       en: "Act it out, no talking. One phone, two teams, a ticking clock.",
@@ -427,7 +427,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     href: "/quiz-2026",
     title: "Quiz 2026",
     accent: gameAccents.yearQuiz,
-    icon: { glyph: "sparkles" },
+    icon: { emoji: "🎆", from: "#FDE047", to: "#B45309" },
     players: "2–20",
     tagline: {
       en: "What do you remember of 2026? The big quiz of the year, perfect for New Year's Eve.",
@@ -471,7 +471,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     href: "/copycat",
     title: "Copycat",
     accent: gameAccents.copycat,
-    icon: { glyph: "happy" },
+    icon: { emoji: "🎭", from: "#F9A8D4", to: "#7E22CE" },
     players: "4–16",
     tagline: {
       en: "Impersonate the celebrity on the TV. Your teammate, back to the screen, guesses who.",
@@ -511,5 +511,14 @@ export const GAMES: Record<GameId, GameInfo> = {
     related: ["charades", "yearQuiz"],
   },
 };
+
+/** How the home page groups the games. `seasonal` is the highlighted block at the top. */
+export const GAME_GROUPS: { id: string; title: Localized<string>; games: GameId[]; seasonal?: boolean }[] = [
+  { id: "new-year", title: { en: "For New Year's Eve", sv: "Till nyårsafton" }, games: ["yearQuiz", "copycat"], seasonal: true },
+  { id: "bluff", title: { en: "Bluffing games", sv: "Bluffspel" }, games: ["imposter", "mafia"] },
+  { id: "party", title: { en: "Party games", sv: "Partyspel" }, games: ["mostLikely", "memematch", "charades"] },
+  { id: "quiz", title: { en: "Quizzes", sv: "Quiz" }, games: ["estimate", "trivia", "musicQuiz"] },
+  { id: "cards", title: { en: "Card games", sv: "Kortspel" }, games: ["chicago"] },
+];
 
 export const GAME_ORDER: GameId[] = ["yearQuiz", "copycat", "imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];

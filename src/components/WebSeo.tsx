@@ -8,7 +8,10 @@ type WebSeoProps = {
   title: string;
   description: string;
   path?: string;
+  /** A custom image address. Most pages pass `share` instead. */
   image?: string;
+  /** Which link-preview image to show: a file name in public/og (built by scripts/make-share-images.py). */
+  share?: string;
   lang?: string;
   keywords?: string[];
   type?: "website" | "article";
@@ -17,7 +20,6 @@ type WebSeoProps = {
 };
 
 const DEFAULT_SITE_NAME = "Picklo";
-const DEFAULT_IMAGE = "/apple-touch-icon.png";
 
 /**
  * Title, description, social cards and canonical link. Rendered into the pre-built HTML of
@@ -29,7 +31,8 @@ export function WebSeo({
   title,
   description,
   path = "/",
-  image = DEFAULT_IMAGE,
+  image,
+  share = "home",
   keywords,
   type = "website",
   robots = "index,follow",
@@ -43,7 +46,10 @@ export function WebSeo({
   const absolute = (target: string) => (target === "/" ? siteUrl("/").replace(/\/$/, "") : siteUrl(target));
   const twin = hasSwedishTwin(path);
   const canonicalUrl = absolute(twin && isSwedishPath(pathname) ? swedishHref(path) : path);
-  const imageUrl = image.startsWith("http") ? image : siteUrl(image);
+  // The wide preview image shown when the link is pasted in a chat, in the page's language.
+  const swedish = twin && isSwedishPath(pathname);
+  const preview = image ?? `/og/${swedish ? "sv/" : ""}${share}.jpg`;
+  const imageUrl = preview.startsWith("http") ? preview : siteUrl(preview);
 
   return (
     <Head>
@@ -58,6 +64,8 @@ export function WebSeo({
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:site_name" content={DEFAULT_SITE_NAME} />
       <meta property="og:image" content={imageUrl} />
+      {image ? null : <meta property="og:image:width" content="1200" />}
+      {image ? null : <meta property="og:image:height" content="630" />}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />

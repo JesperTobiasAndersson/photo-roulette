@@ -7,6 +7,8 @@ import { CHARADES_CATEGORIES, CHARADES_WORDS, type CharadesCategory } from "../s
 import { Countdown, LocalScoreboard, LocalTopBar } from "../src/games/local/components";
 import { shuffled, useLocalGame } from "../src/games/local/useLocalGame";
 import { useI18n, type Language } from "../src/lib/i18n";
+import { playTimeUp, unlockSound } from "../src/lib/sound";
+import { Confetti } from "../src/ui/Confetti";
 import { Button, Card, Chip, Screen, SectionLabel, SegmentedControl, TextField } from "../src/ui/components";
 import { colors, radius, space, touch, type, withAlpha } from "../src/ui/theme";
 
@@ -120,7 +122,9 @@ export default function CharadesLocalScreen() {
   useEffect(() => {
     if (!acting) return;
     const id = setInterval(() => {
-      if (Date.now() >= endsAt) setGame((g) => (g.phase === "acting" ? { ...g, phase: "turn_end" } : g));
+      if (Date.now() < endsAt) return;
+      playTimeUp();
+      setGame((g) => (g.phase === "acting" ? { ...g, phase: "turn_end" } : g));
     }, 250);
     return () => clearInterval(id);
   }, [acting, endsAt, setGame]);
@@ -249,6 +253,7 @@ export default function CharadesLocalScreen() {
           </>
         }
       >
+        <Confetti />
         <AnimatedEntrance enterKey="ended" style={{ gap: space.lg }}>
           <Card accent={ACCENT} style={{ alignItems: "center", paddingVertical: space.xl }}>
             <Ionicons name="trophy" size={48} color={ACCENT} />
@@ -283,7 +288,10 @@ export default function CharadesLocalScreen() {
             label={copy.go}
             icon="timer"
             accent={ACCENT}
-            onPress={() => setGame((g) => ({ ...g, phase: "acting", endsAt: Date.now() + g.seconds * 1000, turnWords: [] }))}
+            onPress={() => {
+              unlockSound();
+              setGame((g) => ({ ...g, phase: "acting", endsAt: Date.now() + g.seconds * 1000, turnWords: [] }));
+            }}
           />
         }
       >

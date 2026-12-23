@@ -137,6 +137,7 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
         description={game.seoDescription[language]}
         lang={language}
         path={game.href}
+        share={game.href.slice(1)}
         keywords={game.keywords}
         structuredData={{
           "@context": "https://schema.org",

@@ -205,6 +205,30 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/imposter"/>
   </url>
   <url>
+    <loc>https://picklo.app/guide/quiz-2026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/quiz-2026"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/quiz-2026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/quiz-2026"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/copycat</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/copycat"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/copycat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/copycat"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/copycat</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/copycat"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/copycat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/copycat"/>
+  </url>
+  <url>
     <loc>https://picklo.app/guide/mafia</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/mafia"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/mafia"/>

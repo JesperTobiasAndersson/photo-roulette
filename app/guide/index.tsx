@@ -5,19 +5,20 @@ import { WebSeo } from "../../src/components/WebSeo";
 import { GUIDES } from "../../src/content/guides";
 import { useI18n } from "../../src/lib/i18n";
 import { useLocalizedHref } from "../../src/lib/localized";
-import { Screen, TopBar } from "../../src/ui/components";
-import { colors, space, type } from "../../src/ui/theme";
+import { Screen, TopBar, useWideLayout } from "../../src/ui/components";
+import { articleMaxWidth, colors, space, type } from "../../src/ui/theme";
 
 export default function GuideIndex() {
   const { language } = useI18n();
   const localize = useLocalizedHref();
   const sv = language === "sv";
+  const wide = useWideLayout();
   const title = sv ? "Spelguider: regler, tips och varianter" : "Game guides: rules, tips and variants";
   const description = sv
     ? "Regler, poängräkning, tips och varianter för alla partyspel på Picklo: Mafia, Imposter, Chicago, charader, quiz och fler."
     : "Rules, scoring, tips and variants for every party game on Picklo: Mafia, Imposter, Chicago, charades, quizzes and more.";
   return (
-    <Screen topBar={<TopBar backHref={localize("/")} />}>
+    <Screen maxWidth={wide ? articleMaxWidth : undefined} topBar={<TopBar backHref={localize("/")} />}>
       <WebSeo title={`${title} | Picklo`} description={description} path="/guide" />
       <View style={{ gap: space.sm }}>
         <Text accessibilityRole="header" style={[type.title, { color: colors.text }]}>

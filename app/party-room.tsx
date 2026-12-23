@@ -10,6 +10,7 @@ import { LocalScoreboard, PlayerPicker } from "../src/games/local/components";
 import { leaveParty, nextRound, resetParty, revealRound, startParty, submitChoice, submitGuess, voteForPlayer } from "../src/games/party/api";
 import type { PartyGame } from "../src/games/party/types";
 import { usePartyRoom } from "../src/games/party/usePartyRoom";
+import { Confetti } from "../src/ui/Confetti";
 import { useI18n, type Language } from "../src/lib/i18n";
 import { confirmAction, showAlert } from "../src/lib/notify";
 import { SITE_URL } from "../src/lib/site";
@@ -356,11 +357,14 @@ export default function PartyRoomScreen() {
         topBar={topBar}
         footer={<PlayAgainFooter isHost={isHost} onPlayAgain={() => run("again", () => resetParty(roomId))} loading={busy === "again"} accent={accent} newRoomHref={game.href} />}
       >
+        <Confetti pieces={isScreen ? 110 : 60} />
         <AnimatedEntrance enterKey="ended" style={{ gap: space.lg }}>
           <Card accent={accent} style={{ alignItems: "center", paddingVertical: space.xl }}>
-            <Ionicons name="trophy" size={48} color={accent} />
+            <Ionicons name="trophy" size={48 * big} color={accent} />
             <Text style={[type.title, { color: colors.text }]}>{copy.finished}</Text>
-            <Text style={[type.heading, { color: accent, textAlign: "center" }]}>{copy.winner(winners.map((p) => p.display_name).join(", "))}</Text>
+            <Text style={{ color: accent, fontSize: 18 * big * (isScreen ? 1.4 : 1), lineHeight: 26 * big * (isScreen ? 1.4 : 1), fontWeight: "900", textAlign: "center" }}>
+              {copy.winner(winners.map((p) => p.display_name).join(", "))}
+            </Text>
           </Card>
           {scoreboard}
           {room.game === "most_likely" && byTitles.length ? (

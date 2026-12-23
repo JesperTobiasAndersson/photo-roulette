@@ -65,6 +65,9 @@ export const touch = { min: 48, primary: 56 } as const;
 
 /** Content column width; phones use the full width, bigger screens stay readable. */
 export const contentMaxWidth = 520;
+/** Reading width for long texts and the home page on computers. */
+export const articleMaxWidth = 760;
+export const wideMaxWidth = 1000;
 
 /** Strips the browser focus ring / sizing quirks from web TextInputs. */
 export const webInputReset = Platform.OS === "web" ? ({ outlineStyle: "none", boxSizing: "border-box" } as object) : {};

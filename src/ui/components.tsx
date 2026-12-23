@@ -9,9 +9,11 @@ import {
   Text,
   TextInput,
   View,
+  type ImageSourcePropType,
   type StyleProp,
   type TextInputProps,
   type ViewStyle,
+  useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, usePathname } from "expo-router";
@@ -118,6 +120,11 @@ type TopBarProps = {
   right?: React.ReactNode;
   showLanguage?: boolean;
 };
+
+/** True on computer-sized windows, where public pages use a wider layout than the phone column. */
+export function useWideLayout() {
+  return useWindowDimensions().width >= 900;
+}
 
 export function goBackOr(href: string) {
   if (router.canGoBack()) router.back();
@@ -477,30 +484,47 @@ export function SectionLabel({ children, right }: { children: string; right?: Re
   );
 }
 
-/** A game's tile artwork: an image, or an icon on the game's colour for games without artwork. */
-export type GameArtwork = number | { glyph: IconName };
+/**
+ * A game's tile artwork: an illustration, or (for games without one) a motif on a gradient in
+ * the game's colour.
+ */
+export type GameArtwork = ImageSourcePropType | { emoji: string; from: string; to: string };
 
 /** Game artwork tile used on the home list, entry screens and lobbies. */
 export function GameIcon({ source, size = 64, accent }: { source: GameArtwork; size?: number; accent?: string }) {
-  const glyph = typeof source === "object" ? source.glyph : null;
+  // On the web a bundled image is an object too, so look for the emoji rather than the type.
+  const motif = typeof source === "object" && source !== null && "emoji" in source ? source : null;
   return (
     <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: Math.round(size * 0.24),
-        overflow: "hidden",
-        borderWidth: 1,
-        borderColor: accent ? withAlpha(accent, 0.6) : colors.border,
-        backgroundColor: glyph && accent ? withAlpha(accent, 0.18) : colors.surfaceRaised,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: Math.round(size * 0.24),
+          overflow: "hidden",
+          borderWidth: 1,
+          borderColor: accent ? withAlpha(accent, 0.6) : colors.border,
+          backgroundColor: motif ? motif.to : colors.surfaceRaised,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        // A diagonal gradient with a soft highlight in the corner (web; native shows the flat colour).
+        motif && Platform.OS === "web"
+          ? ({ backgroundImage: `radial-gradient(circle at 28% 18%, rgba(255,255,255,0.42), rgba(255,255,255,0) 58%), linear-gradient(145deg, ${motif.from}, ${motif.to})` } as object)
+          : null,
+      ]}
     >
-      {glyph ? (
-        <Ionicons name={glyph} size={Math.round(size * 0.5)} color={accent ?? colors.text} />
+      {motif ? (
+        <Text
+          style={[
+            { fontSize: Math.round(size * 0.54), lineHeight: Math.round(size * 0.7), transform: [{ rotate: "-8deg" }] },
+            Platform.OS === "web" ? ({ textShadow: "0 3px 6px rgba(0,0,0,0.35)", userSelect: "none" } as object) : null,
+          ]}
+        >
+          {motif.emoji}
+        </Text>
       ) : (
-        <Image source={source as number} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+        <Image source={source as ImageSourcePropType} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
       )}
     </View>
   );

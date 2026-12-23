@@ -441,6 +441,8 @@ try {
   await waitForText(page, /Spelet är slut/);
   R.ok(cameUp.size === 3, "copycat: no name repeats before all have come up", [...cameUp].join(", "));
   R.ok(/Lag Röd vinner/.test(await text(page)), "copycat: Lag Röd wins 2–0");
+  await wait(1200);
+  await shot(page, "copycat-ended");
 
   // A built-in celebrity comes with a photo.
   await tap(page, "Byt lag eller namn");

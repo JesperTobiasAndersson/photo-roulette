@@ -5,18 +5,19 @@ import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../src/lib/i18n";
 import { GuideLink } from "../src/components/GuideScreen";
 import { GUIDES } from "../src/content/guides";
-import { GAMES, GAME_ORDER, type GameId } from "../src/games/catalog";
+import { GAMES, GAME_GROUPS, GAME_ORDER, type GameId } from "../src/games/catalog";
 import { useLocalizedHref } from "../src/lib/localized";
 import { ShareButton } from "../src/components/ShareButton";
 import { TopicLinksSection } from "../src/components/TopicLinksSection";
 import { WebSeo } from "../src/components/WebSeo";
-import { Chip, GameIcon, LanguageSwitch, Screen, SectionLabel } from "../src/ui/components";
-import { colors, radius, space, type } from "../src/ui/theme";
+import { Chip, GameIcon, LanguageSwitch, Screen, SectionLabel, useWideLayout } from "../src/ui/components";
+import { colors, gameAccents, radius, space, type, wideMaxWidth, withAlpha } from "../src/ui/theme";
 import { siteUrl } from "../src/lib/site";
 
 export default function GameLibraryHome() {
   const { language, t } = useI18n();
   const sv = language === "sv";
+  const wide = useWideLayout();
 
   const faq = sv
     ? [
@@ -97,7 +98,7 @@ export default function GameLibraryHome() {
   ];
 
   return (
-    <Screen>
+    <Screen maxWidth={wide ? wideMaxWidth : undefined}>
       <WebSeo
         title={sv ? "Picklo Partyspel | Gratis multiplayer-spel i mobilen" : "Picklo Party Games | Free Multiplayer Games on Your Phone"}
         description={
@@ -124,11 +125,44 @@ export default function GameLibraryHome() {
         <Text style={[type.body, { color: colors.textMuted, fontSize: 15 }]}>{t("home.subtitle")}</Text>
       </View>
 
-      <View style={{ gap: space.sm }}>
-        {GAME_ORDER.map((id) => (
-          <GameRow key={id} gameId={id} />
-        ))}
-      </View>
+      {GAME_GROUPS.map((group) => {
+        const rows = (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+            {group.games.map((id) => (
+              <View key={id} style={wide ? { width: "49.4%" } : { width: "100%" }}>
+                <GameRow gameId={id} />
+              </View>
+            ))}
+          </View>
+        );
+        return group.seasonal ? (
+          // The seasonal block: remove the group from GAME_GROUPS when the season is over.
+          <View
+            key={group.id}
+            style={{
+              gap: space.md,
+              padding: space.md,
+              borderRadius: radius.xl,
+              borderWidth: 1,
+              borderColor: withAlpha(gameAccents.yearQuiz, 0.5),
+              backgroundColor: withAlpha(gameAccents.yearQuiz, 0.08),
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+              <Text style={{ fontSize: 22 }}>🎉</Text>
+              <Text accessibilityRole="header" aria-level={2} style={[type.heading, { color: colors.text, flex: 1 }]}>
+                {group.title[language]}
+              </Text>
+            </View>
+            {rows}
+          </View>
+        ) : (
+          <View key={group.id} style={{ gap: space.sm }}>
+            <SectionLabel>{group.title[language]}</SectionLabel>
+            {rows}
+          </View>
+        );
+      })}
 
       <ShareButton
         label={sv ? "Dela Picklo med gänget" : "Share Picklo with your group"}
@@ -187,6 +221,7 @@ function GameRow({ gameId }: { gameId: GameId }) {
         accessibilityLabel={`${game.title}. ${game.tagline[language]}`}
         // Link asChild drops style callbacks, so the style is static here.
         style={{
+          flexGrow: 1,
           flexDirection: "row",
           alignItems: "center",
           gap: space.md,

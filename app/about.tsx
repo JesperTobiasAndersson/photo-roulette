@@ -6,15 +6,16 @@ import { WebSeo } from "../src/components/WebSeo";
 import { about } from "../src/content/about";
 import { useI18n } from "../src/lib/i18n";
 import { useLocalizedHref } from "../src/lib/localized";
-import { Screen, TopBar } from "../src/ui/components";
-import { colors, space, type } from "../src/ui/theme";
+import { Screen, TopBar, useWideLayout } from "../src/ui/components";
+import { articleMaxWidth, colors, space, type } from "../src/ui/theme";
 
 export default function AboutScreen() {
   const { language } = useI18n();
   const localize = useLocalizedHref();
   const sv = language === "sv";
+  const wide = useWideLayout();
   return (
-    <Screen topBar={<TopBar backHref={localize("/")} />}>
+    <Screen maxWidth={wide ? articleMaxWidth : undefined} topBar={<TopBar backHref={localize("/")} />}>
       <WebSeo title={`${about.title[language]} | Picklo`} description={about.description[language]} path="/about" />
       <View style={{ gap: space.sm }}>
         <Text accessibilityRole="header" style={[type.title, { color: colors.text }]}>

@@ -8,13 +8,16 @@ import { GAMES } from "../games/catalog";
 import { useI18n } from "../lib/i18n";
 import { useLocalizedHref } from "../lib/localized";
 import { siteUrl } from "../lib/site";
-import { Button, GameIcon, Screen, SectionLabel, TopBar } from "../ui/components";
-import { colors, radius, space, type } from "../ui/theme";
+import { Button, GameIcon, Screen, SectionLabel, TopBar, useWideLayout } from "../ui/components";
+import { articleMaxWidth, colors, radius, space, type } from "../ui/theme";
 import { WebSeo } from "./WebSeo";
 
 /** Headings, paragraphs and lists of a long-form page (guides, About). */
 export function ArticleSections({ sections, accent }: { sections: GuideSection[]; accent: string }) {
   const { language } = useI18n();
+  // Larger body text on computers, where the column is wider.
+  const wide = useWideLayout();
+  const body = { color: colors.textSecondary, fontSize: wide ? 18 : 16, lineHeight: wide ? 29 : 25 };
   return (
     <>
       {sections.map((section) => (
@@ -24,17 +27,17 @@ export function ArticleSections({ sections, accent }: { sections: GuideSection[]
           </Text>
           {section.blocks.map((block, index) =>
             block.kind === "p" ? (
-              <Text key={index} style={{ color: colors.textSecondary, fontSize: 16, lineHeight: 25 }}>
+              <Text key={index} style={body}>
                 {block.text[language]}
               </Text>
             ) : (
               <View key={index} style={{ gap: 6 }}>
                 {block.items[language].map((item, itemIndex) => (
                   <View key={itemIndex} style={{ flexDirection: "row", gap: space.sm, alignItems: "flex-start" }}>
-                    <Text style={{ color: accent, fontWeight: "900", fontSize: 16, lineHeight: 25, minWidth: 20 }}>
+                    <Text style={{ color: accent, fontWeight: "900", fontSize: body.fontSize, lineHeight: body.lineHeight, minWidth: 22 }}>
                       {block.ordered ? `${itemIndex + 1}.` : "•"}
                     </Text>
-                    <Text style={{ color: colors.textSecondary, fontSize: 16, lineHeight: 25, flex: 1 }}>{item}</Text>
+                    <Text style={[body, { flex: 1 }]}>{item}</Text>
                   </View>
                 ))}
               </View>
@@ -54,13 +57,15 @@ export function GuideScreen({ guide }: { guide: Guide }) {
   const game = GAMES[guide.gameId];
   const path = guideHref(guide);
   const others = GUIDES.filter((other) => other.slug !== guide.slug);
+  const wide = useWideLayout();
 
   return (
-    <Screen topBar={<TopBar backHref={localize(game.href)} />}>
+    <Screen maxWidth={wide ? articleMaxWidth : undefined} topBar={<TopBar backHref={localize(game.href)} />}>
       <WebSeo
         title={`${guide.title[language]} | Picklo`}
         description={guide.description[language]}
         path={path}
+        share={game.href.slice(1)}
         type="article"
         keywords={game.keywords}
         structuredData={[

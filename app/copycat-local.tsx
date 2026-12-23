@@ -8,6 +8,8 @@ import { COPYCAT_PACKS, COPYCAT_PEOPLE, type CopycatPack } from "../src/games/co
 import { Countdown, LocalScoreboard, LocalTopBar, PlayerNamesEditor } from "../src/games/local/components";
 import { shuffled, useLocalGame } from "../src/games/local/useLocalGame";
 import { useI18n, type Language } from "../src/lib/i18n";
+import { playTimeUp, unlockSound } from "../src/lib/sound";
+import { Confetti } from "../src/ui/Confetti";
 import { Button, Card, Chip, Screen, SectionLabel, SegmentedControl } from "../src/ui/components";
 import { colors, radius, space, touch, type, webInputReset, withAlpha } from "../src/ui/theme";
 
@@ -155,10 +157,29 @@ export default function CopycatLocalScreen() {
   useEffect(() => {
     if (!acting) return;
     const id = setInterval(() => {
-      if (Date.now() >= endsAt) setGame((g) => (g.phase === "acting" ? { ...g, phase: "turn_end" } : g));
+      if (Date.now() < endsAt) return;
+      playTimeUp();
+      setGame((g) => (g.phase === "acting" ? { ...g, phase: "turn_end" } : g));
     }, 250);
     return () => clearInterval(id);
   }, [acting, endsAt, setGame]);
+
+  // Keep the screen awake during a game (a phone mirrored to the TV would otherwise dim and lock).
+  const playing = !!game;
+  useEffect(() => {
+    if (!playing || typeof navigator === "undefined" || typeof document === "undefined" || !("wakeLock" in navigator)) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    const request = () => {
+      if (document.visibilityState !== "visible") return;
+      (navigator as any).wakeLock.request("screen").then((l: typeof lock) => (lock = l)).catch(() => undefined);
+    };
+    request();
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      document.removeEventListener("visibilitychange", request);
+      lock?.release().catch(() => undefined);
+    };
+  }, [playing]);
 
   const totalTurns = game ? game.turnsPerTeam * game.teams.length : 0;
   const done = !!game && game.turn >= totalTurns;
@@ -298,6 +319,7 @@ export default function CopycatLocalScreen() {
           </>
         }
       >
+        <Confetti />
         <AnimatedEntrance enterKey="ended" style={{ gap: space.lg }}>
           <Card accent={ACCENT} style={{ alignItems: "center", paddingVertical: space.xl }}>
             <Ionicons name="trophy" size={48} color={ACCENT} />
@@ -335,7 +357,10 @@ export default function CopycatLocalScreen() {
             label={copy.go}
             icon="timer"
             accent={ACCENT}
-            onPress={() => setGame((g) => ({ ...g, phase: "acting", endsAt: Date.now() + g.seconds * 1000, turnNames: [] }))}
+            onPress={() => {
+              unlockSound();
+              setGame((g) => ({ ...g, phase: "acting", endsAt: Date.now() + g.seconds * 1000, turnNames: [] }));
+            }}
           />
         }
       >
@@ -436,7 +461,8 @@ export default function CopycatLocalScreen() {
           label={lastTurn ? copy.seeResults : copy.nextTeam}
           icon={lastTurn ? "flag" : "swap-horizontal"}
           accent={ACCENT}
-          onPress={() => setGame((g) => ({ ...g, turn: g.turn + 1, phase: "handover", turnNames: [] }))}
+          onPress={() => // The name left on the screen when the time ran out has been seen by everyone: move past it.
+            setGame((g) => ({ ...g, turn: g.turn + 1, phase: "handover", turnNames: [], deckIndex: g.deckIndex + 1 }))}
         />
       }
     >
