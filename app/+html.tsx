@@ -4,7 +4,8 @@ import type { PropsWithChildren } from "react";
 // Pages are rendered in English at build time. A visitor whose phone (or saved choice) is
 // Swedish gets the page hidden until the app has switched to Swedish, so they never see a
 // flash of English; LanguageProvider removes the class, with a timeout as a safety net.
-const LANGUAGE_SCRIPT = `try{var l=localStorage.getItem("picklo_language");var sv=l?l==="sv":/^sv/i.test(navigator.language||"");if(sv){var d=document.documentElement;d.classList.add("picklo-lang-pending");d.lang="sv";setTimeout(function(){d.classList.remove("picklo-lang-pending")},4000)}}catch(e){}`;
+// Pages under /sv are pre-rendered in Swedish, so they only need the lang attribute.
+const LANGUAGE_SCRIPT = `try{var d=document.documentElement,p=location.pathname;if(p==="/sv"||p.indexOf("/sv/")===0){d.lang="sv"}else{var l=localStorage.getItem("picklo_language");var sv=l?l==="sv":/^sv/i.test(navigator.language||"");if(sv){d.classList.add("picklo-lang-pending");d.lang="sv";setTimeout(function(){d.classList.remove("picklo-lang-pending")},4000)}}}catch(e){}`;
 
 const BASE_CSS = `
 html, body { height: 100%; background-color: #070b14; }

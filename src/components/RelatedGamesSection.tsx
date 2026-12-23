@@ -3,6 +3,7 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { GAMES, type GameId } from "../games/catalog";
 import { useI18n } from "../lib/i18n";
+import { useLocalizedHref } from "../lib/localized";
 import { Chip, GameIcon, SectionLabel } from "../ui/components";
 import { colors, radius, space } from "../ui/theme";
 
@@ -36,10 +37,11 @@ const rowStyle = {
 export function CatalogGameRow({ gameId, description, compact }: { gameId: GameId; description?: string; compact?: boolean }) {
   const game = GAMES[gameId];
   const { language, t } = useI18n();
+  const localize = useLocalizedHref();
   const text = description ?? game.tagline[language];
   // Link asChild drops style callbacks, so the style is static here.
   return (
-    <Link href={game.href as any} asChild>
+    <Link href={localize(game.href) as any} asChild>
       <Pressable accessibilityRole="link" accessibilityLabel={`${game.title}. ${text}`} style={rowStyle}>
         <GameIcon source={game.icon} size={compact ? 48 : 64} accent={game.accent} />
         <View style={{ flex: 1, gap: compact ? 2 : 4 }}>

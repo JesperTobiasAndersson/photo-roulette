@@ -14,10 +14,12 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../lib/i18n";
+import { useLocalizedHref } from "../lib/localized";
+import { isSwedishPath, stripSwedish } from "../lib/swedishPath";
 import { colors, contentMaxWidth, radius, space, touch, type, webInputReset, withAlpha } from "./theme";
 import { QRCode } from "./QRCode";
 
@@ -124,6 +126,7 @@ export function goBackOr(href: string) {
 
 export function TopBar({ title, backHref, onBack, right, showLanguage = true }: TopBarProps) {
   const { t } = useI18n();
+  const localize = useLocalizedHref();
   const hasBack = !!(onBack || backHref);
   return (
     <View style={{ height: 52, flexDirection: "row", alignItems: "center", gap: space.sm }}>
@@ -131,7 +134,7 @@ export function TopBar({ title, backHref, onBack, right, showLanguage = true }: 
         <IconButton
           icon="chevron-back"
           accessibilityLabel={t("common.back")}
-          onPress={onBack ?? (() => goBackOr(backHref!))}
+          onPress={onBack ?? (() => goBackOr(localize(backHref!)))}
         />
       ) : null}
       <Text numberOfLines={1} style={[type.heading, { color: colors.text, flex: 1, marginLeft: hasBack ? 0 : space.xs }]}>
@@ -182,10 +185,16 @@ const FLAGS = {
 /** One tap switches between English and Swedish. */
 export function LanguageSwitch() {
   const { language, setLanguage } = useI18n();
+  const pathname = usePathname();
   const next = language === "sv" ? "en" : "sv";
+  const change = async () => {
+    await setLanguage(next);
+    // Swedish addresses are always Swedish, so English means the page's English address.
+    if (next === "en" && isSwedishPath(pathname)) router.replace(stripSwedish(pathname) as any);
+  };
   return (
     <Pressable
-      onPress={() => setLanguage(next)}
+      onPress={change}
       accessibilityRole="button"
       accessibilityLabel={next === "sv" ? "Byt till svenska" : "Switch to English"}
       hitSlop={6}

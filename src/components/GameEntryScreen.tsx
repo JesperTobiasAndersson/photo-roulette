@@ -9,7 +9,10 @@ import { ensureSession } from "../lib/supabase";
 import { Button, Card, Chip, GameIcon, Screen, SectionLabel, SegmentedControl, TextField, TopBar } from "../ui/components";
 import { colors, radius, space, type, withAlpha } from "../ui/theme";
 import { ShareButton } from "./ShareButton";
+import { GuideLink } from "./GuideScreen";
 import { WebSeo } from "./WebSeo";
+import { guideForGame } from "../content/guides";
+import { useLocalizedHref } from "../lib/localized";
 import { siteUrl } from "../lib/site";
 
 type RoomTarget = { pathname: string; params: Record<string, string> };
@@ -65,6 +68,7 @@ function friendlyError(error: unknown, language: "en" | "sv", mode: "create" | "
 
 export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref, createScreenRoom }: GameEntryScreenProps) {
   const game = GAMES[gameId];
+  const guide = guideForGame(gameId);
   const { language, t, translateError } = useI18n();
   const params = useLocalSearchParams();
   const codeFromUrl = asString(params.code).trim().toUpperCase();
@@ -349,6 +353,14 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
         ))}
       </View>
 
+      {/* Full guide: rules, tips and variants */}
+      {guide ? (
+        <View style={{ gap: space.sm }}>
+          <SectionLabel>{language === "sv" ? "Regler och tips" : "Rules and tips"}</SectionLabel>
+          <GuideLink guide={guide} />
+        </View>
+      ) : null}
+
       {/* More games */}
       <View style={{ gap: space.sm }}>
         <SectionLabel>{t("common.more_games")}</SectionLabel>
@@ -363,8 +375,9 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
 function RelatedGameRow({ gameId }: { gameId: GameId }) {
   const game = GAMES[gameId];
   const { language } = useI18n();
+  const localize = useLocalizedHref();
   return (
-    <Link href={game.href as any} asChild>
+    <Link href={localize(game.href) as any} asChild>
       <Pressable
         style={{
           flexDirection: "row",

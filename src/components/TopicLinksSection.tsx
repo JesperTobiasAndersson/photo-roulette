@@ -1,6 +1,7 @@
 import { Link } from "expo-router";
 import { Platform, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useLocalizedHref } from "../lib/localized";
 import { SectionLabel } from "../ui/components";
 import { colors, radius, space, withAlpha } from "../ui/theme";
 
@@ -18,6 +19,7 @@ type TopicLinksSectionProps = {
 
 /** Links between the web landing pages (hidden in the native app). */
 export function TopicLinksSection({ title, topics }: TopicLinksSectionProps) {
+  const localize = useLocalizedHref();
   if (Platform.OS !== "web" || topics.length === 0) {
     return null;
   }
@@ -26,7 +28,7 @@ export function TopicLinksSection({ title, topics }: TopicLinksSectionProps) {
     <View style={{ gap: space.sm }}>
       <SectionLabel>{title}</SectionLabel>
       {topics.map((topic) => (
-        <Link key={topic.href} href={topic.href as any} asChild>
+        <Link key={topic.href} href={localize(topic.href) as any} asChild>
           <Pressable
             accessibilityRole="link"
             // Link asChild drops style callbacks, so the style is static here.

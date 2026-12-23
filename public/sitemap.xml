@@ -1,49 +1,316 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://picklo.app/</loc>
+    <loc>https://picklo.app</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app"/>
   </url>
   <url>
-    <loc>https://picklo.app/picklo</loc>
-  </url>
-  <url>
-    <loc>https://picklo.app/mafia</loc>
-  </url>
-  <url>
-    <loc>https://picklo.app/imposter</loc>
-  </url>
-  <url>
-    <loc>https://picklo.app/music-quiz</loc>
-  </url>
-  <url>
-    <loc>https://picklo.app/trivia</loc>
-  </url>
-  <url>
-    <loc>https://picklo.app/chicago</loc>
-  </url>
-  <url>
-    <loc>https://picklo.app/copycat</loc>
+    <loc>https://picklo.app/sv</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app"/>
   </url>
   <url>
     <loc>https://picklo.app/quiz-2026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/quiz-2026"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/quiz-2026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/quiz-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/quiz-2026"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/copycat</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/copycat"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/copycat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/copycat"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/copycat</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/copycat"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/copycat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/copycat"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/imposter</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/imposter"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/imposter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/imposter"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/imposter</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/imposter"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/imposter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/imposter"/>
   </url>
   <url>
     <loc>https://picklo.app/most-likely</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/most-likely"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/most-likely</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/most-likely"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/picklo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/picklo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/picklo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/picklo"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/picklo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/picklo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/picklo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/picklo"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/mafia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/mafia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/mafia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/mafia"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/mafia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/mafia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/mafia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/mafia"/>
   </url>
   <url>
     <loc>https://picklo.app/closest-wins</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/closest-wins"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/closest-wins</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/closest-wins"/>
   </url>
   <url>
     <loc>https://picklo.app/charades</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/charades"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/charades"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/charades"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/charades</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/charades"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/charades"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/charades"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/chicago</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/chicago"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/chicago"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/chicago"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/chicago</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/chicago"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/chicago"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/chicago"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/music-quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/music-quiz"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/music-quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/music-quiz"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/trivia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/trivia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/trivia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/trivia"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/trivia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/trivia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/trivia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/trivia"/>
   </url>
   <url>
     <loc>https://picklo.app/party-games</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/party-games"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/party-games"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/party-games"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/party-games</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/party-games"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/party-games"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/party-games"/>
   </url>
   <url>
     <loc>https://picklo.app/social-deduction-games</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/social-deduction-games"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/social-deduction-games"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/social-deduction-games"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/social-deduction-games</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/social-deduction-games"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/social-deduction-games"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/social-deduction-games"/>
   </url>
   <url>
     <loc>https://picklo.app/quiz-games</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/quiz-games"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/quiz-games"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/quiz-games"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/quiz-games</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/quiz-games"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/quiz-games"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/quiz-games"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/imposter</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/imposter"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/imposter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/imposter"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/imposter</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/imposter"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/imposter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/imposter"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/mafia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/mafia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/mafia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/mafia"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/mafia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/mafia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/mafia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/mafia"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/most-likely</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/most-likely"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/most-likely</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/most-likely"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/most-likely"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/closest-wins</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/closest-wins"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/closest-wins</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/closest-wins"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/closest-wins"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/charades</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/charades"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/charades"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/charades"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/charades</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/charades"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/charades"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/charades"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/memematch</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/memematch"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/memematch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/memematch"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/memematch</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/memematch"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/memematch"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/memematch"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/chicago</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/chicago"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/chicago"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/chicago"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/chicago</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/chicago"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/chicago"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/chicago"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/trivia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/trivia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/trivia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/trivia"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/trivia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/trivia"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/trivia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/trivia"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/guide/music-quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/music-quiz"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/guide/music-quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/guide/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/guide/music-quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/guide/music-quiz"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/about"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/about"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/about"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/about"/>
   </url>
   <url>
     <loc>https://picklo.app/privacy-policy</loc>

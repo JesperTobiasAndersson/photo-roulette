@@ -1,5 +1,7 @@
+import { usePathname } from "expo-router";
 import Head from "expo-router/head";
 import { Platform } from "react-native";
+import { hasSwedishTwin, isSwedishPath, swedishHref } from "../lib/localized";
 import { siteUrl } from "../lib/site";
 
 type WebSeoProps = {
@@ -21,6 +23,7 @@ const DEFAULT_IMAGE = "/apple-touch-icon.png";
  * Title, description, social cards and canonical link. Rendered into the pre-built HTML of
  * every page (so search engines and link previews see them without running the app) and kept
  * up to date in the browser by expo-router's Head. The page language is set by LanguageProvider.
+ * `path` is always the English address, also on the Swedish twin of a page.
  */
 export function WebSeo({
   title,
@@ -32,9 +35,14 @@ export function WebSeo({
   robots = "index,follow",
   structuredData,
 }: WebSeoProps) {
+  const pathname = usePathname();
   if (Platform.OS !== "web") return null;
 
-  const canonicalUrl = path === "/" ? siteUrl("/").replace(/\/$/, "") : siteUrl(path);
+  // `path` is the page's English address. Pages with a Swedish twin (/sv/...) are canonical at
+  // their own address and point search engines to the other language.
+  const absolute = (target: string) => (target === "/" ? siteUrl("/").replace(/\/$/, "") : siteUrl(target));
+  const twin = hasSwedishTwin(path);
+  const canonicalUrl = absolute(twin && isSwedishPath(pathname) ? swedishHref(path) : path);
   const imageUrl = image.startsWith("http") ? image : siteUrl(image);
 
   return (
@@ -55,6 +63,9 @@ export function WebSeo({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageUrl} />
       <link rel="canonical" href={canonicalUrl} />
+      {twin ? <link rel="alternate" hrefLang="en" href={absolute(path)} /> : null}
+      {twin ? <link rel="alternate" hrefLang="sv" href={absolute(swedishHref(path))} /> : null}
+      {twin ? <link rel="alternate" hrefLang="x-default" href={absolute(path)} /> : null}
       {structuredData ? <script type="application/ld+json">{JSON.stringify(structuredData)}</script> : null}
     </Head>
   );

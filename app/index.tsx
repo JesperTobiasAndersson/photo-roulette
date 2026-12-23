@@ -3,7 +3,10 @@ import { Image, Pressable, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useI18n } from "../src/lib/i18n";
+import { GuideLink } from "../src/components/GuideScreen";
+import { GUIDES } from "../src/content/guides";
 import { GAMES, GAME_ORDER, type GameId } from "../src/games/catalog";
+import { useLocalizedHref } from "../src/lib/localized";
 import { ShareButton } from "../src/components/ShareButton";
 import { TopicLinksSection } from "../src/components/TopicLinksSection";
 import { WebSeo } from "../src/components/WebSeo";
@@ -83,7 +86,10 @@ export default function GameLibraryHome() {
         { href: "/quiz-games", title: "Quiz Games", description: "Trivia and music quiz for game night.", accentColor: "#22C55E" },
       ];
 
+  const localize = useLocalizedHref();
   const footerLinks = [
+    { label: sv ? "Spelguider" : "Game guides", href: localize("/guide") },
+    { label: sv ? "Om Picklo" : "About Picklo", href: localize("/about") },
     { label: t("home.legal.privacy"), href: "/privacy-policy" },
     { label: t("home.legal.terms"), href: "/terms-of-service" },
     { label: t("home.legal.guidelines"), href: "/community-guidelines" },
@@ -148,6 +154,14 @@ export default function GameLibraryHome() {
 
       <TopicLinksSection title={sv ? "Hitta rätt spel" : "Find the right game"} topics={topicLinks} />
 
+      {/* Guides: rules, tips and variants for each game */}
+      <View style={{ gap: space.sm }}>
+        <SectionLabel>{sv ? "Regler och tips" : "Rules and tips"}</SectionLabel>
+        {GUIDES.map((guide) => (
+          <GuideLink key={guide.slug} guide={guide} />
+        ))}
+      </View>
+
       <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.lg, gap: space.md }}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: space.lg, rowGap: space.sm }}>
           {footerLinks.map((link) => (
@@ -165,8 +179,9 @@ export default function GameLibraryHome() {
 function GameRow({ gameId }: { gameId: GameId }) {
   const game = GAMES[gameId];
   const { language, t } = useI18n();
+  const localize = useLocalizedHref();
   return (
-    <Link href={game.href as any} asChild>
+    <Link href={localize(game.href) as any} asChild>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${game.title}. ${game.tagline[language]}`}

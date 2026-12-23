@@ -1,5 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { usePathname } from "expo-router";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { Platform } from "react-native";
+import { isSwedishPath } from "./swedishPath";
 
 export type Language = "en" | "sv";
 
@@ -429,11 +432,20 @@ const SERVER_MESSAGES_SV: Record<string, string> = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("en");
-
+  // Swedish addresses (/sv/...) are Swedish from the first render, also when pre-rendered.
+  const swedishAddress = Platform.OS === "web" && isSwedishPath(usePathname());
+  const [language, setLanguageState] = useState<Language>(swedishAddress ? "sv" : "en");
   const [resolved, setResolved] = useState(false);
 
   useEffect(() => {
+    if (swedishAddress) {
+      // Arriving on a Swedish address also makes Swedish the choice for the game screens.
+      setLanguageState("sv");
+      AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, "sv").catch(() => undefined);
+      setResolved(true);
+      return;
+    }
+    if (resolved) return;
     AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
       .then((value) => {
         if (value === "en" || value === "sv") {
@@ -444,7 +456,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => undefined)
       .finally(() => setResolved(true));
-  }, []);
+    // Runs on arrival and whenever the visitor moves onto a Swedish address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [swedishAddress]);
 
   // Pre-rendered pages are English; app/+html.tsx hides them for Swedish visitors until the
   // Swedish text is on screen (this effect runs after that render).
