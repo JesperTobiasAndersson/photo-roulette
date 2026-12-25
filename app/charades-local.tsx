@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -261,6 +262,7 @@ export default function CharadesLocalScreen() {
             <Text style={[type.heading, { color: ACCENT, textAlign: "center" }]}>{winner ? copy.winner(winner.name) : copy.draw}</Text>
           </Card>
           {scoreboard}
+          <ShareResultButton game={GAME.title} scores={game.teams} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );

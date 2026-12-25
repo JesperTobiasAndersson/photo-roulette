@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pressable, Text, View } from "react-native";
@@ -163,6 +164,7 @@ export default function Quiz2026LocalScreen() {
             <Text style={[type.heading, { color: ACCENT, textAlign: "center" }]}>{copy.winner(winners.map((p) => p.name).join(", "))}</Text>
           </Card>
           {scoreboard}
+          <ShareResultButton game={GAME.title} scores={game.players} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );

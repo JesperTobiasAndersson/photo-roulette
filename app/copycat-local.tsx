@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useEffect, useState } from "react";
 import { Image, Pressable, Text, TextInput, View, useWindowDimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -329,6 +330,7 @@ export default function CopycatLocalScreen() {
             </Text>
           </Card>
           {scoreboard}
+          <ShareResultButton game={GAME.title} scores={game.teams} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );

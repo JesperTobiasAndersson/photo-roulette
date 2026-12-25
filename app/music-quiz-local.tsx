@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useRef, useState } from "react";
 import { Image, Platform, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -264,6 +265,7 @@ export default function MusicQuizLocalScreen() {
             <Text style={[type.heading, { color: ACCENT, textAlign: "center" }]}>{copy.winner(winners.map((p) => p.name).join(", "))}</Text>
           </Card>
           {scoreboard}
+          <ShareResultButton game={GAME.title} scores={game.players} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );

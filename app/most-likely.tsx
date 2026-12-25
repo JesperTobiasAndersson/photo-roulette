@@ -1,5 +1,5 @@
 import { GameEntryScreen } from "../src/components/GameEntryScreen";
-import { createPartyRoom, joinPartyRoom } from "../src/games/party/api";
+import { createPartyRoom, createPartyScreenRoom, joinPartyRoom } from "../src/games/party/api";
 
 const toRoom = ({ roomId, playerId }: { roomId: string; playerId: string }) => ({
   pathname: "/party-room",
@@ -12,6 +12,8 @@ export default function MostLikelyHome() {
       gameId="mostLikely"
       createRoom={async (name) => toRoom(await createPartyRoom("most_likely", name))}
       joinRoom={async (code, name) => toRoom(await joinPartyRoom("most_likely", code, name))}
+      createScreenRoom={async () => toRoom(await createPartyScreenRoom("most_likely"))}
+      screenTeams={false}
       localHref="/most-likely-local"
     />
   );

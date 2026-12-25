@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -133,6 +134,7 @@ export default function MostLikelyLocalScreen() {
           </Card>
           <SectionLabel>{copy.standings}</SectionLabel>
           {standings}
+          <ShareResultButton game={GAME.title} scores={game.players} headline={top > 0 ? copy.champion(champions.map((p) => p.name).join(", ")) : copy.nobody} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );

@@ -53,9 +53,11 @@ type ScreenProps = {
   /** Vertically centres short content (entry/join screens). */
   centered?: boolean;
   maxWidth?: number;
+  /** Keeps the keyboard open while the page scrolls (forms that grow as you type into them). */
+  keepKeyboard?: boolean;
 };
 
-export function Screen({ children, topBar, footer, scroll = true, contentStyle, centered, maxWidth = contentMaxWidth }: ScreenProps) {
+export function Screen({ children, topBar, footer, scroll = true, contentStyle, centered, maxWidth = contentMaxWidth, keepKeyboard }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const column: ViewStyle = { width: "100%", maxWidth, alignSelf: "center" };
 
@@ -63,7 +65,7 @@ export function Screen({ children, topBar, footer, scroll = true, contentStyle, 
     <ScrollView
       style={{ flex: 1 }}
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
+      keyboardDismissMode={keepKeyboard ? "none" : "on-drag"}
       contentContainerStyle={{
         flexGrow: 1,
         paddingHorizontal: space.lg,

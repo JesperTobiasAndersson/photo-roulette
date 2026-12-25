@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "../../lib/stats";
 
 const PREFIX = "picklo_local_game_";
 
@@ -35,12 +36,14 @@ export function useLocalGame<T>(key: string) {
   const setState = useCallback(
     (next: T | null | ((current: T) => T)) => {
       const value = typeof next === "function" ? (latest.current ? (next as (current: T) => T)(latest.current) : null) : next;
+      // A game starting on this phone (not every move in it) is counted once.
+      if (value !== null && latest.current === null) countPlay(key, "local");
       latest.current = value;
       setStateRaw(value);
       if (value === null) AsyncStorage.removeItem(storageKey).catch(() => undefined);
       else AsyncStorage.setItem(storageKey, JSON.stringify(value)).catch(() => undefined);
     },
-    [storageKey]
+    [storageKey, key]
   );
 
   return { state, setState, loaded };

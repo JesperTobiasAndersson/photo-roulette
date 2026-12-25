@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -135,6 +136,7 @@ export default function ClosestWinsLocalScreen() {
             <Text style={[type.heading, { color: ACCENT, textAlign: "center" }]}>{copy.winner(winners.map((p) => p.name).join(", "))}</Text>
           </Card>
           {scoreboard}
+          <ShareResultButton game={GAME.title} scores={game.players} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );
@@ -143,7 +145,9 @@ export default function ClosestWinsLocalScreen() {
   const question = QUESTIONS.get(game.questionIds[game.index]);
   const text = question ? (language === "sv" ? question.sv : question.en) : "";
   const unit = question ? (language === "sv" ? question.unitSv : question.unitEn) : "";
-  const answer = question ? question.answer.toLocaleString(language === "sv" ? "sv-SE" : "en-US") : "";
+  // A year (no unit, four digits) is written "1963", not "1 963".
+  const isYear = !!question && !unit && Number.isInteger(question.answer) && question.answer >= 1000 && question.answer <= 2100;
+  const answer = question ? (isYear ? String(question.answer) : question.answer.toLocaleString(language === "sv" ? "sv-SE" : "en-US")) : "";
   const last = game.index === game.questionIds.length - 1;
 
   const next = () =>

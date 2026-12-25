@@ -1,3 +1,4 @@
+import { countPlay } from "../lib/stats";
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Link, router, useLocalSearchParams } from "expo-router";
@@ -28,6 +29,8 @@ type GameEntryScreenProps = {
   localHref?: string;
   /** TV mode: this device shows the game on a big screen and the players join on phones. */
   createScreenRoom?: () => Promise<RoomTarget>;
+  /** TV mode is played in teams with one phone each (default), or by everyone on their own phone. */
+  screenTeams?: boolean;
 };
 
 function asString(v: unknown): string {
@@ -66,7 +69,7 @@ function friendlyError(error: unknown, language: "en" | "sv", mode: "create" | "
   return raw ? `${prefix} (${translate(error)})` : prefix;
 }
 
-export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref, createScreenRoom }: GameEntryScreenProps) {
+export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref, createScreenRoom, screenTeams = true }: GameEntryScreenProps) {
   const game = GAMES[gameId];
   const guide = guideForGame(gameId);
   const { language, t, translateError } = useI18n();
@@ -100,6 +103,7 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
       await ensureSession();
       const target = mode === "create" ? await createRoom(trimmedName) : await joinRoom(trimmedCode, trimmedName);
       rememberName();
+      if (mode === "create") countPlay(game.href.slice(1), "room");
       router.push(target as any);
     } catch (err) {
       console.error(`${game.id} ${mode} failed`, err);
@@ -116,7 +120,9 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
     setScreenLoading(true);
     try {
       await ensureSession();
-      router.push((await createScreenRoom()) as any);
+      const target = await createScreenRoom();
+      countPlay(game.href.slice(1), "tv");
+      router.push(target as any);
     } catch (err) {
       console.error(`${game.id} screen room failed`, err);
       setError(friendlyError(err, language, "create", translateError));
@@ -267,11 +273,15 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
               <Ionicons name="tv-outline" size={22} color={accent} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[type.bodyStrong, { color: colors.text }]}>{language === "sv" ? "Spela i lag på tv:n" : "Play in teams on the TV"}</Text>
+              <Text style={[type.bodyStrong, { color: colors.text }]}>{screenTeams ? (language === "sv" ? "Spela i lag på tv:n" : "Play in teams on the TV") : language === "sv" ? "Visa spelet på tv:n" : "Show the game on the TV"}</Text>
               <Text style={{ color: colors.textMuted, fontSize: 14, lineHeight: 20 }}>
-                {language === "sv"
-                  ? "Du blir spelledare: frågorna visas på den här skärmen och varje lag svarar i en mobil. Spegla din mobil till tv:n (t.ex. med AirPlay) eller öppna sidan på en dator."
-                  : "You're the game leader: the questions show on this screen and each team answers on one phone. Mirror your phone to the TV (for example with AirPlay) or open the page on a computer."}
+                {screenTeams
+                  ? language === "sv"
+                    ? "Du blir spelledare: frågorna visas på den här skärmen och varje lag svarar i en mobil. Spegla din mobil till tv:n (t.ex. med AirPlay) eller öppna sidan på en dator."
+                    : "You're the game leader: the questions show on this screen and each team answers on one phone. Mirror your phone to the TV (for example with AirPlay) or open the page on a computer."
+                  : language === "sv"
+                    ? "Du blir spelledare: frågorna och resultatet visas på den här skärmen och alla svarar i sin egen mobil. Spegla din mobil till tv:n (t.ex. med AirPlay) eller öppna sidan på en dator."
+                    : "You're the game leader: the questions and results show on this screen and everyone answers on their own phone. Mirror your phone to the TV (for example with AirPlay) or open the page on a computer."}
               </Text>
             </View>
           </View>

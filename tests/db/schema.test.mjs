@@ -619,6 +619,21 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   ok((await as(B, () => q(`select host_player_id from party_rooms where id = $1`, [es.room_id])))[0].host_player_id === esB.player_id, "party: when the host leaves, the next player becomes host");
 }
 
+// --- Play counter: anyone can add one, nobody can read or edit it through the API ---
+await as(A, () => q(`select picklo_count('quiz-2026', 'tv')`));
+await as("anon", () => q(`select picklo_count('quiz-2026', 'tv')`));
+await as(A, () => q(`select picklo_count('not-a-game', 'tv')`));
+await as(A, () => q(`select picklo_count('mafia', 'hacked')`));
+{
+  const rows = await q(`select game, kind, plays from picklo_play_counts`);
+  ok(rows.length === 1 && rows[0].game === "quiz-2026" && rows[0].plays === 2, `stats: started games are counted per game and kind ${JSON.stringify(rows)}`);
+  const sees = async (table) => as(A, () => q(`select * from ${table}`).then((r) => r.length, () => 0));
+  ok((await sees("picklo_play_counts")) === 0 && (await sees("picklo_play_summary")) === 0, "stats: players cannot read the counts");
+  await as(A, () => q(`update picklo_play_counts set plays = 999`).catch(() => undefined));
+  ok((await q(`select plays from picklo_play_counts`))[0].plays === 2, "stats: players cannot change the counts");
+  ok((await q(`select total from picklo_play_summary where game = 'quiz-2026'`))[0].total === 2, "stats: the summary adds it up");
+}
+
 // --- Housekeeping --------------------------------------------------------------
 ok(!!(await as(A, () => fails(q(`select picklo_cleanup()`)))), "players cannot call cleanup");
 await db.exec(`alter table rooms disable trigger rooms_updated_at; update rooms set created_at = now() - interval '2 days', updated_at = now() - interval '2 days'; alter table rooms enable trigger rooms_updated_at;`);

@@ -1,3 +1,4 @@
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -212,6 +213,7 @@ export default function TriviaLocalScreen() {
             <Text style={[type.heading, { color: ACCENT, textAlign: "center" }]}>{copy.winner(winners.map((p) => p.name).join(", "))}</Text>
           </Card>
           {scoreboard}
+          <ShareResultButton game={GAME.title} scores={game.players} accent={ACCENT} />
         </AnimatedEntrance>
       </Screen>
     );
