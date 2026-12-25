@@ -45,7 +45,7 @@ export default function Lobby() {
           errorPhase: "Fel (fas)",
           errorPlayersCount: "Fel (antal spelare)",
           tooFewPlayersTitle: "För få spelare",
-          tooFewPlayersBody: "Det behövs minst 2 spelare",
+          tooFewPlayersBody: "Det behövs minst 3 spelare",
           errorRoomUpdate: "Fel (uppdatera rum)",
           errorRounds: "Fel (rundor)",
           errorRoundsLast: "Fel (senaste runda)",
@@ -89,7 +89,7 @@ export default function Lobby() {
           errorPhase: "Error (phase)",
           errorPlayersCount: "Error (players count)",
           tooFewPlayersTitle: "Too few players",
-          tooFewPlayersBody: "At least 2 players are needed",
+          tooFewPlayersBody: "At least 3 players are needed",
           errorRoomUpdate: "Error (rooms update)",
           errorRounds: "Error (rounds)",
           errorRoundsLast: "Error (rounds last)",
@@ -226,7 +226,7 @@ export default function Lobby() {
     if (cErr) return showAlert(copy.errorPlayersCount, cErr.message);
 
     const expected = count ?? 0;
-    if (expected < 2) return showAlert(copy.tooFewPlayersTitle, copy.tooFewPlayersBody);
+    if (expected < 3) return showAlert(copy.tooFewPlayersTitle, copy.tooFewPlayersBody);
 
     const { error: uErr } = await supabase
       .from("rooms")
@@ -398,7 +398,7 @@ export default function Lobby() {
       <>
         {phase === "lobby" || phase === "picking" ? (
           <Text style={[type.small, { color: colors.textMuted, textAlign: "center" }]}>
-            {players.length < 2 ? copy.tooFewPlayersBody : phase === "lobby" ? copy.hostHintLobby : copy.hostHintPicking}
+            {players.length < 3 ? copy.tooFewPlayersBody : phase === "lobby" ? copy.hostHintLobby : copy.hostHintPicking}
           </Text>
         ) : null}
         <Button label={hostAction.label} icon={hostAction.icon} accent={ACCENT} onPress={hostAction.onPress} />

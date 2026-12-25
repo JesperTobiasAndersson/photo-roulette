@@ -169,6 +169,18 @@ ok((await as(B, () => q(`select * from players where room_id = $1`, [room.id])))
 ok((await as(C, () => q(`select * from players where room_id = $1`, [room.id]))).length === 0, "outsider sees no players");
 ok(/ROOM_NOT_FOUND/.test(await as(C, () => fails(q(`select join_room('memematch', 'ZZZZ', 'Cy')`)))), "unknown code → ROOM_NOT_FOUND");
 
+// MemeMatch rooms hold 12 players.
+await as(A, async () => {
+  const [r] = await q(`insert into rooms (code, status) values ('MM12', 'lobby') returning *`);
+  await q(`insert into players (room_id, name) values ($1, 'Alice')`, [r.id]);
+});
+for (let i = 0; i < 11; i++) {
+  const u = `00000000-0000-0000-0000-0000000002${String(i).padStart(2, "0")}`;
+  await as(u, () => q(`select join_room('memematch', 'MM12', 'P${i}')`));
+}
+ok(/ROOM_FULL/.test(await as(C, () => fails(q(`select join_room('memematch', 'MM12', 'Thirteenth')`)))), "memematch caps at 12 players");
+await as("service", () => q(`delete from rooms where code = 'MM12'`));
+
 // Round flow
 const roundId = await as(A, async () => {
   await q(`update rooms set phase = 'playing', expected_players = 2 where id = $1`, [room.id]);
@@ -441,6 +453,11 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
     if ((await handOf(B))[0].cards.length === 5) throw new Error("unchanged");
   })))), "chicago: a player can't edit their hand");
   ok(/actually in your hand/.test(await as(B, () => fails(q(`select chicago_submit_draw($1, $2)`, [room.id, JSON.stringify([ha[0].cards[0]])])))), "chicago: can't throw a card you don't have");
+
+  // Buy stop: from 46 points no cards may be exchanged.
+  await as("service", () => q(`update chicago_room_players set score = 46 where id = $1`, [ids[B].id]));
+  ok(/Buy stop/.test(await as(B, () => fails(q(`select chicago_submit_draw($1, $2)`, [room.id, JSON.stringify([hb[0].cards[0]])])))), "chicago: no exchange from 46 points");
+  await as("service", () => q(`update chicago_room_players set score = 0 where id = $1`, [ids[B].id]));
 
   const state = async () => (await as(A, () => q(`select state, current_turn_player_id from chicago_rooms where id = $1`, [room.id])))[0];
   await as(A, () => q(`select chicago_submit_draw($1, $2)`, [room.id, JSON.stringify(ha[0].cards.slice(0, 2))]));
