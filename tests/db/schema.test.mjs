@@ -298,6 +298,23 @@ ok(after.rounds === 0 && after.scores === 0 && after.phase === "picking" && afte
     await q(`delete from rounds where id in ($1, $2)`, [other, first]);
   }
 
+  {
+    // Scoring cannot be triggered early or replayed, and a seat in another room is no second identity here.
+    const early = (await as(A, () => q(`insert into rounds (room_id, statement, status, round_number) values ($1, 'early', 'collecting', 1) returning id`, [fun.id])))[0].id;
+    const eA = (await as(A, () => q(`insert into submissions (round_id, player_id, image_path) values ($1, $2, 'a.jpg') returning id`, [early, fun.a])))[0].id;
+    await as(B, () => q(`insert into submissions (round_id, player_id, image_path) values ($1, $2, 'b.jpg')`, [early, fun.b]));
+    ok(!!(await as(A, () => fails(q(`insert into submissions (round_id, player_id, image_path) values ($1, $2, 'x.jpg')`, [early, room.host])))), "memematch: a seat from another room cannot play in this room");
+    await q(`update rounds set status = 'voting', ends_at = now() + interval '60 seconds' where id = $1`, [early]);
+    await as(B, () => q(`insert into votes (round_id, voter_player_id, submission_id) values ($1, $2, $3)`, [early, fun.b, eA]));
+    await as(B, () => q(`select finalize_round($1)`, [early]));
+    ok((await q(`select count(*)::int n from room_scores where room_id = $1`, [fun.id]))[0].n === 0 && (await q(`select scored from rounds where id = $1`, [early]))[0].scored === false, "memematch: a round is not scored before its vote is over");
+    ok(!!(await as(B, () => fails(q(`update votes set voter_player_id = $2 where round_id = $1`, [early, fun.c])))), "memematch: a vote cannot be moved to another voter");
+    await q(`update rounds set scored = true where id = $1`, [early]);
+    await as(A, () => q(`update rounds set scored = false where id = $1`, [early]).catch(() => undefined));
+    ok((await q(`select scored from rounds where id = $1`, [early]))[0].scored === true, "memematch: players cannot clear the scored mark to count a round twice");
+    await q(`delete from rounds where id = $1`, [early]);
+  }
+
   // Caption round
   ok(!!(await as(D, () => fails(q(`select memematch_start_caption_round($1, 3)`, [fun.id])))), "memematch: outsiders cannot start a caption round");
   ok(/not allowed/.test(await as(A, () => fails(q(`select memematch_start_caption_round($1, 9) as id`, [fun.id])))), "memematch: a caption round can only be round 3");
