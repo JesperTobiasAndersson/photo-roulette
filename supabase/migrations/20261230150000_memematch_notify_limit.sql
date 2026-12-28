@@ -25,6 +25,8 @@ begin
     begin
       select value into v_topic from public.picklo_private where key = 'ntfy_topic';
       select count(*) into v_players from public.players where room_id = new.id;
+      -- One start at a time looks at the log, so starts at the same moment cannot slip past the limits.
+      perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('picklo_memematch_push'));
       if v_topic is not null and v_players >= 2
          and not exists (select 1 from public.picklo_push_log where room_id = new.id and sent_at > now() - interval '10 minutes')
          and (select count(*) from public.picklo_push_log where sent_at > now() - interval '1 hour') < 20
