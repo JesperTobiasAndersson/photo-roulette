@@ -795,12 +795,12 @@ ok(!(await as(A, () => fails(q(`update rooms set phase = 'playing' where id = $1
 // With a (stand-in) push service: one push per start, and it cannot be used to flood the phone.
 await db.exec(`
   create schema if not exists net;
-  create table net.sent (url text, body jsonb);
+  create table net.sent (url text, body jsonb, headers jsonb);
   create function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb, headers jsonb default '{}'::jsonb, timeout_milliseconds integer default 2000)
-  returns bigint language sql security definer as $f$ insert into net.sent values (url, body) returning 1::bigint $f$;
+  returns bigint language sql security definer as $f$ insert into net.sent values (url, body, headers) returning 1::bigint $f$;
   grant usage on schema net to authenticated, anon;
 `);
-const pushes = async () => (await q(`select body from net.sent`));
+const pushes = async () => (await q(`select body, headers from net.sent`));
 for (let i = 0; i < 4; i++) {
   await as(A, () => q(`update rooms set phase = 'picking' where id = $1`, [room.id]));
   await as(A, () => q(`update rooms set phase = 'playing' where id = $1`, [room.id]));
@@ -819,6 +819,13 @@ for (let i = 0; i < 4; i++) {
   await as(A, () => q(`update rooms set phase = 'picking' where id = $1`, [room.id]));
   await as(A, () => q(`update rooms set phase = 'playing' where id = $1`, [room.id]));
   ok((await pushes()).length === 2, "notify: a new start after ten minutes sends a push again");
+  ok(!("Authorization" in (await pushes())[1].headers), "notify: without a saved token the push is sent without one");
+  await q(`insert into picklo_private (key, value) values ('ntfy_token', 'tk_test')`);
+  await q(`delete from picklo_push_log`);
+  await as(A, () => q(`update rooms set phase = 'picking' where id = $1`, [room.id]));
+  await as(A, () => q(`update rooms set phase = 'playing' where id = $1`, [room.id]));
+  const last = (await pushes())[2];
+  ok(last?.headers.Authorization === "Bearer tk_test" && last.headers["Content-Type"] === "application/json", "notify: with a saved token the push is sent as the owner's account");
 }
 
 // --- Housekeeping --------------------------------------------------------------
