@@ -699,7 +699,7 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   const yPts = Object.fromEntries((await as(B, () => q(`select id, score from party_players where room_id = $1`, [yq.room_id]))).map((p) => [p.id, p.score]));
   ok(y1after.revealed && Number(y1after.answer) === yRight && yPts[yq.player_id] === 1 && yPts[yqB.player_id] === 0, "quiz: the right option is revealed and scores one point");
   const bank = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and jsonb_array_length(options_en) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'year_quiz'`);
-  ok(bank[0].n >= 40 && bank[0].n === bank[0].good, `quiz: every question in the bank has three options and a valid answer (${bank[0].n})`);
+  ok(bank[0].n >= 100 && bank[0].n === bank[0].good, `quiz: every question in the bank has three options and a valid answer (${bank[0].n})`);
 
   // Hit Quiz works like Quiz 2026.
   const hq = await create("hit_quiz");
@@ -753,9 +753,18 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   ok(game2.length === 30 && !game2.some((id) => game1.includes(id)), "party: a new game in the same room brings new questions");
   await as(D, () => q(`select party_reset($1)`, [tv.room_id]));
   await as(D, () => q(`select party_start($1, 30)`, [tv.room_id]));
-  const game3 = await asked();
-  const fresh = game3.filter((id) => !game1.includes(id) && !game2.includes(id)).length;
-  ok(game3.length === 30 && new Set(game3).size === 30 && fresh === bank[0].n - 40, `party: when the bank runs out the game still fills up, unused questions first (${fresh})`);
+  // Keep playing until the bank runs out: every game is full, and unused questions always come first.
+  let seen = [...game1, ...game2]; let ranOut = false; let fillOk = true;
+  for (let g = 0; g < 8 && !ranOut; g++) {
+    if (g > 0) { await as(D, () => q(`select party_reset($1)`, [tv.room_id])); await as(D, () => q(`select party_start($1, 30)`, [tv.room_id])); }
+    const game = await asked();
+    const fresh = game.filter((id) => !seen.includes(id)).length;
+    const left = bank[0].n - new Set(seen).size;
+    if (game.length !== 30 || new Set(game).size !== 30 || fresh !== Math.min(30, left)) fillOk = false;
+    if (left < 30) ranOut = true;
+    seen = [...seen, ...game];
+  }
+  ok(fillOk && ranOut, `party: when the bank runs out the game still fills up, unused questions first`);
 
   // Leaving: the host role passes on.
   await as(A, () => q(`select party_leave($1)`, [es.room_id]));
@@ -782,6 +791,35 @@ await as(A, () => q(`select picklo_count('mafia', 'hacked')`));
 await q(`insert into picklo_private (key, value) values ('ntfy_topic', 'test-topic') on conflict (key) do update set value = excluded.value`);
 ok((await as(A, () => q(`select * from picklo_private`).then((r) => r.length, () => 0))) === 0, "notify: players cannot read the private settings");
 ok(!(await as(A, () => fails(q(`update rooms set phase = 'playing' where id = $1`, [room.id])))) && (await q(`select phase from rooms where id = $1`, [room.id]))[0].phase === "playing", "notify: starting a game works without the push service");
+
+// With a (stand-in) push service: one push per start, and it cannot be used to flood the phone.
+await db.exec(`
+  create schema if not exists net;
+  create table net.sent (url text, body jsonb);
+  create function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb, headers jsonb default '{}'::jsonb, timeout_milliseconds integer default 2000)
+  returns bigint language sql security definer as $f$ insert into net.sent values (url, body) returning 1::bigint $f$;
+  grant usage on schema net to authenticated, anon;
+`);
+const pushes = async () => (await q(`select body from net.sent`));
+for (let i = 0; i < 4; i++) {
+  await as(A, () => q(`update rooms set phase = 'picking' where id = $1`, [room.id]));
+  await as(A, () => q(`update rooms set phase = 'playing' where id = $1`, [room.id]));
+}
+{
+  const sent = await pushes();
+  ok(sent.length === 1 && sent[0].body.topic === "test-topic" && /spelare/.test(sent[0].body.message), `notify: restarting the same room sends one push, not four (${sent.length})`);
+  ok((await as(A, () => q(`select * from picklo_push_log`).then((r) => r.length, () => 0))) === 0, "notify: players cannot read the push log");
+  ok(!!(await as(A, () => fails(q(`delete from picklo_push_log`)))) || (await q(`select count(*)::int n from picklo_push_log`))[0].n === 1, "notify: players cannot clear the push log");
+  await q(`insert into picklo_push_log (room_id, sent_at) select null, now() from generate_series(1, 25)`);
+  await q(`update picklo_push_log set sent_at = now() - interval '11 minutes' where room_id = $1`, [room.id]);
+  await as(A, () => q(`update rooms set phase = 'picking' where id = $1`, [room.id]));
+  await as(A, () => q(`update rooms set phase = 'playing' where id = $1`, [room.id]));
+  ok((await pushes()).length === 1, "notify: no more pushes once the hourly limit is reached");
+  await q(`delete from picklo_push_log where room_id is null`);
+  await as(A, () => q(`update rooms set phase = 'picking' where id = $1`, [room.id]));
+  await as(A, () => q(`update rooms set phase = 'playing' where id = $1`, [room.id]));
+  ok((await pushes()).length === 2, "notify: a new start after ten minutes sends a push again");
+}
 
 // --- Housekeeping --------------------------------------------------------------
 ok(!!(await as(A, () => fails(q(`select picklo_cleanup()`)))), "players cannot call cleanup");

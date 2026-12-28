@@ -8,12 +8,12 @@ export const guide: Guide = {
     sv: "Quiz 2026: så kör ni årets quiz i mobilen eller på tv:n",
   },
   description: {
-    en: "How to play Quiz 2026 on Picklo: 60 A/B/C questions about the year, in teams on the TV, on every phone or on one. Setup, scoring and New Year's Eve tips.",
-    sv: "Så spelar ni Quiz 2026 på Picklo: 60 frågor om året med svaren A, B och C, i lag på tv:n, i varsin mobil eller på en telefon. Regler, poäng och nyårstips.",
+    en: "How to play Quiz 2026 on Picklo: over 100 A/B/C questions about the year, in teams on the TV, on every phone or on one. Setup, scoring and New Year's Eve tips.",
+    sv: "Så spelar ni Quiz 2026 på Picklo: över 100 frågor om året med svaren A, B och C, i lag på tv:n, i varsin mobil eller på en telefon. Regler, poäng och nyårstips.",
   },
   intro: {
-    en: "Quiz 2026 is the year in review as a game: 60 questions about what happened, three answers to choose from and one point for each one you get right. Here are the three ways to play, how to get the questions onto the TV, and what makes it work on New Year's Eve.",
-    sv: "Quiz 2026 är årskrönikan som spel: 60 frågor om vad som hände, tre svar att välja mellan och ett poäng för varje rätt. Här är de tre sätten att spela, hur ni får upp frågorna på tv:n och vad som får quizet att lyfta på nyårsafton.",
+    en: "Quiz 2026 is the year in review as a game: over 100 questions about what happened, three answers to choose from and one point for each one you get right. Here are the three ways to play, how to get the questions onto the TV, and what makes it work on New Year's Eve.",
+    sv: "Quiz 2026 är årskrönikan som spel: över 100 frågor om vad som hände, tre svar att välja mellan och ett poäng för varje rätt. Här är de tre sätten att spela, hur ni får upp frågorna på tv:n och vad som får quizet att lyfta på nyårsafton.",
   },
   sections: [
     {
@@ -209,8 +209,8 @@ export const guide: Guide = {
     {
       q: { en: "Is Quiz 2026 free?", sv: "Är Quiz 2026 gratis?" },
       a: {
-        en: "Yes. All 60 questions are included, it runs in the browser, and nobody has to create an account or install an app. Players only type a name.",
-        sv: "Ja. Alla 60 frågor ingår, quizet körs i webbläsaren och ingen behöver skapa konto eller installera en app. Spelarna skriver bara ett namn.",
+        en: "Yes. All the questions (over 100) are included, it runs in the browser, and nobody has to create an account or install an app. Players only type a name.",
+        sv: "Ja. Alla frågor (över 100) ingår, quizet körs i webbläsaren och ingen behöver skapa konto eller installera en app. Spelarna skriver bara ett namn.",
       },
     },
     {
