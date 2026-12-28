@@ -31,6 +31,7 @@ export const gameAccents = {
   charades: "#84CC16",
   yearQuiz: "#EAB308",
   copycat: "#F472B6",
+  hitQuiz: "#C084FC",
 } as const;
 
 export const radius = {

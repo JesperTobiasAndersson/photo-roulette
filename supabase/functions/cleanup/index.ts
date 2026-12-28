@@ -1,6 +1,7 @@
 // Daily housekeeping, triggered by .github/workflows/daily-cleanup.yml.
 //
-// 1. Deletes MemeMatch photos of rooms older than 24h (through the Storage API,
+// 1. Deletes MemeMatch photos of rooms idle for 7 days (the limit is the default of the
+//    database functions; through the Storage API,
 //    so the files are really gone, not just their database rows).
 // 2. Deletes all expired rooms of every game (their data cascades) and stale
 //    anonymous users.

@@ -54,7 +54,7 @@ export default function PrivacyPolicyScreen() {
               "Lagring och dina val",
               [
                 "Vi behåller information så länge det rimligen behövs för att driva tjänsten, lösa tvister, följa rättsliga skyldigheter och upprätthålla våra avtal. Lagringstiden kan variera beroende på typ av data.",
-                "Spelrum är tillfälliga. En daglig städning raderar rum som inte har använts på 24 timmar, tillsammans med deras spelare, svar och resultat. Bilder som laddats upp till MemeMatch raderas samtidigt som rummet de hör till.",
+                "Spelrum är tillfälliga. En daglig städning raderar rum som inte har använts på 7 dagar, tillsammans med deras spelare, svar och resultat. Bilder som laddats upp till MemeMatch raderas samtidigt som rummet de hör till.",
                 "Du kan kontakta oss för att begära tillgång till, rättelse av eller radering av information kopplad till din användning av tjänsten, med förbehåll för juridiska och praktiska begränsningar.",
               ],
             ],
@@ -114,7 +114,7 @@ export default function PrivacyPolicyScreen() {
               "Retention and your choices",
               [
                 "We keep information for as long as reasonably necessary to run the service, resolve disputes, comply with legal obligations, and enforce our agreements. Retention can vary depending on the type of data.",
-                "Game rooms are temporary. A daily clean-up deletes rooms that have not been used for 24 hours, together with their players, answers and results. Photos uploaded to MemeMatch are deleted at the same time as the room they belong to.",
+                "Game rooms are temporary. A daily clean-up deletes rooms that have not been used for 7 days, together with their players, answers and results. Photos uploaded to MemeMatch are deleted at the same time as the room they belong to.",
                 "You can contact us to request access, correction, or deletion of information associated with your use of the service, subject to legal and operational limits.",
               ],
             ],

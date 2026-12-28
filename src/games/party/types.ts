@@ -1,5 +1,5 @@
 /** Round-based party games that share the party_* tables. */
-export type PartyGame = "most_likely" | "estimate" | "year_quiz";
+export type PartyGame = "most_likely" | "estimate" | "year_quiz" | "hit_quiz" | "hit_year";
 export type PartyState = "lobby" | "question" | "reveal" | "ended";
 
 export type PartyRoomDto = {

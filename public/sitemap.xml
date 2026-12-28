@@ -13,6 +13,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app"/>
   </url>
   <url>
+    <loc>https://picklo.app/hit-quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/hit-quiz"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/hit-quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/hit-quiz"/>
+  </url>
+  <url>
+    <loc>https://picklo.app/sv/hit-quiz</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/hit-quiz"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/hit-quiz"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://picklo.app/hit-quiz"/>
+  </url>
+  <url>
     <loc>https://picklo.app/quiz-2026</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://picklo.app/quiz-2026"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://picklo.app/sv/quiz-2026"/>

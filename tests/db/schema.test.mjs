@@ -586,6 +586,33 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   const bank = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and jsonb_array_length(options_en) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'year_quiz'`);
   ok(bank[0].n >= 40 && bank[0].n === bank[0].good, `quiz: every question in the bank has three options and a valid answer (${bank[0].n})`);
 
+  // Hit Quiz works like Quiz 2026.
+  const hq = await create("hit_quiz");
+  const hqB = await join(B, "hit_quiz", hq.code, "Bob");
+  await as(A, () => q(`select party_start($1, 10)`, [hq.room_id]));
+  const [h1] = await as(B, () => q(`select * from party_rounds where room_id = $1 and round_number = 1`, [hq.room_id]));
+  const hRight = Number((await q(`select answer from party_prompts where id = $1`, [h1.prompt_id]))[0].answer);
+  await as(A, () => q(`select party_answer($1, null, $2)`, [hq.room_id, hRight]));
+  await as(B, () => q(`select party_answer($1, null, $2)`, [hq.room_id, (hRight + 1) % 3]));
+  const hPts = Object.fromEntries((await as(B, () => q(`select id, score from party_players where room_id = $1`, [hq.room_id]))).map((p) => [p.id, p.score]));
+  ok(/^hq-\d{3}$/.test(h1.prompt_id) && h1.options_sv.length === 3 && hPts[hq.player_id] === 1 && hPts[hqB.player_id] === 0, "hit quiz: three options, the right one scores a point");
+  // The one-device version asks only for the year, once per song.
+  const hy = await create("hit_year");
+  await join(B, "hit_year", hy.code, "Bob");
+  await as(A, () => q(`select party_start($1, 10)`, [hy.room_id]));
+  const [hy1] = await as(B, () => q(`select * from party_rounds where room_id = $1 and round_number = 1`, [hy.room_id]));
+  const hyRight = Number((await q(`select answer from party_prompts where id = $1`, [hy1.prompt_id]))[0].answer);
+  await as(A, () => q(`select party_answer($1, null, $2)`, [hy.room_id, hyRight]));
+  await as(B, () => q(`select party_answer($1, null, $2)`, [hy.room_id, (hyRight + 1) % 3]));
+  const hyPts = (await as(B, () => q(`select score from party_players where id = $1`, [hy.player_id])))[0].score;
+  ok(/^hy-\d{3}$/.test(hy1.prompt_id) && hy1.options_sv.every((o) => /^(19|20)\d\d$/.test(o)) && hyPts === 1, "hit quiz year version: three years, the right one scores a point");
+  const hyBank = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'hit_year'`);
+  const hqBank = await q(`select count(*)::int n from party_prompts where game = 'hit_quiz'`);
+  ok(hyBank[0].n === hqBank[0].n && hyBank[0].n === hyBank[0].good, `hit quiz year version: one valid year question per song (${hyBank[0].n})`);
+  ok(!!(await as(B, () => fails(q(`select party_join_room('hit_quiz', $1, 'Cia')`, [hy.code])))), "hit quiz: a room of one version cannot be joined as the other");
+  const hits = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'hit_quiz'`);
+  ok(hits[0].n >= 40 && hits[0].n === hits[0].good, `hit quiz: every song has three options and a valid answer (${hits[0].n})`);
+
   // TV mode: the screen hosts but does not play.
   const tv = await as(D, async () => (await q(`select party_create_screen_room('year_quiz') as r`))[0].r);
   ok(/At least 2 players/.test(await as(D, () => fails(q(`select party_start($1, 10)`, [tv.room_id])))), "tv: the screen alone is not enough to start");
@@ -623,21 +650,25 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
 await as(A, () => q(`select picklo_count('quiz-2026', 'tv')`));
 await as("anon", () => q(`select picklo_count('quiz-2026', 'tv')`));
 await as(A, () => q(`select picklo_count('not-a-game', 'tv')`));
+await as(A, () => q(`select picklo_count('hit-quiz', 'room')`));
 await as(A, () => q(`select picklo_count('mafia', 'hacked')`));
 {
   const rows = await q(`select game, kind, plays from picklo_play_counts`);
-  ok(rows.length === 1 && rows[0].game === "quiz-2026" && rows[0].plays === 2, `stats: started games are counted per game and kind ${JSON.stringify(rows)}`);
+  ok(rows.length === 2 && rows.find((r) => r.game === "quiz-2026").plays === 2 && rows.find((r) => r.game === "hit-quiz").plays === 1, `stats: started games are counted per game and kind ${JSON.stringify(rows)}`);
   const sees = async (table) => as(A, () => q(`select * from ${table}`).then((r) => r.length, () => 0));
   ok((await sees("picklo_play_counts")) === 0 && (await sees("picklo_play_summary")) === 0, "stats: players cannot read the counts");
   await as(A, () => q(`update picklo_play_counts set plays = 999`).catch(() => undefined));
-  ok((await q(`select plays from picklo_play_counts`))[0].plays === 2, "stats: players cannot change the counts");
+  ok((await q(`select plays from picklo_play_counts where game = 'quiz-2026'`))[0].plays === 2, "stats: players cannot change the counts");
   ok((await q(`select total from picklo_play_summary where game = 'quiz-2026'`))[0].total === 2, "stats: the summary adds it up");
 }
 
 // --- Housekeeping --------------------------------------------------------------
 ok(!!(await as(A, () => fails(q(`select picklo_cleanup()`)))), "players cannot call cleanup");
-await db.exec(`alter table rooms disable trigger rooms_updated_at; update rooms set created_at = now() - interval '2 days', updated_at = now() - interval '2 days'; alter table rooms enable trigger rooms_updated_at;`);
-ok((await q("select count(*)::int n from rooms where greatest(created_at, updated_at) < now() - interval '1 day'"))[0].n >= 1, "test room is aged");
+const ageRoom = (days) => db.exec(`alter table rooms disable trigger rooms_updated_at; update rooms set created_at = now() - interval '${days} days', updated_at = now() - interval '${days} days' where id = '${room.id}'; alter table rooms enable trigger rooms_updated_at;`);
+await ageRoom(6);
+ok(!(await as("service", () => q(`select * from picklo_expired_memematch_rooms() as id`))).some((r) => r.id === room.id), "a room idle for 6 days is kept (the limit is 7 days)");
+await db.exec(`alter table rooms disable trigger rooms_updated_at; update rooms set created_at = now() - interval '8 days', updated_at = now() - interval '8 days'; alter table rooms enable trigger rooms_updated_at;`);
+ok((await q("select count(*)::int n from rooms where greatest(created_at, updated_at) < now() - interval '7 days'"))[0].n >= 1, "test room is aged");
 const expired = await as("service", () => q(`select * from picklo_expired_memematch_rooms()`));
 const extra = process.env.LEGACY ? 1 : 0;
 ok(expired.length === 1 + extra, "service role lists expired MemeMatch rooms");

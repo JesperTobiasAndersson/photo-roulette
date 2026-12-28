@@ -1,8 +1,9 @@
+import { hitQuizSong, spotifySearchUrl } from "../src/games/hit-quiz/data";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { TeamDraw, type DrawnTeam } from "../src/components/TeamDraw";
 import { ShareResultButton } from "../src/components/ShareResultButton";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Linking, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { AnimatedEntrance } from "../src/components/AnimatedEntrance";
@@ -26,13 +27,17 @@ function asString(v: unknown): string {
   return "";
 }
 
-const GAME_INFO: Record<PartyGame, (typeof GAMES)["mostLikely"]> = { most_likely: GAMES.mostLikely, estimate: GAMES.estimate, year_quiz: GAMES.yearQuiz };
-const MIN_PLAYERS: Record<PartyGame, number> = { most_likely: 3, estimate: 2, year_quiz: 2 };
+const GAME_INFO: Record<PartyGame, (typeof GAMES)["mostLikely"]> = { most_likely: GAMES.mostLikely, estimate: GAMES.estimate, year_quiz: GAMES.yearQuiz, hit_quiz: GAMES.hitQuiz, hit_year: GAMES.hitQuiz };
+const MIN_PLAYERS: Record<PartyGame, number> = { most_likely: 3, estimate: 2, year_quiz: 2, hit_quiz: 2, hit_year: 2 };
+/** Games answered with A, B or C. */
+const isChoiceGame = (game: PartyGame) => game === "year_quiz" || game === "hit_quiz" || game === "hit_year";
 const ROUND_OPTIONS = ["5", "10", "15", "20", "30"] as const;
 const ROUNDS_FOR: Record<PartyGame, readonly (typeof ROUND_OPTIONS)[number][]> = {
   most_likely: ["5", "10", "15"],
   estimate: ["5", "10", "15"],
   year_quiz: ["10", "20", "30"],
+  hit_quiz: ["10", "15", "20"],
+  hit_year: ["10", "15", "20"],
 };
 
 const COPY = {
@@ -66,6 +71,13 @@ const COPY = {
     correct: "The answer",
     pickHint: "Pick A, B or C.",
     screenVote: "Vote on your phone.",
+    song: (n: number) => `Song ${n}`,
+    djPlays: "The DJ plays the song",
+    songWas: "The song was",
+    playSong: "Play in Spotify",
+    playHint: "Play the song, then answer: which year?",
+    leaderHint: "You play the songs: each question has a button that opens the song in Spotify.",
+    djHint: "DJ: open picklo.app/hit-quiz-dj on another phone to see which song is which number.",
     drawTeams: "Draw teams with the wheel",
     drawAgain: "Draw the teams again",
     screenGuess: "Type your guess on your phone.",
@@ -122,6 +134,13 @@ const COPY = {
     correct: "Rätt svar",
     pickHint: "Välj A, B eller C.",
     screenVote: "Rösta i mobilen.",
+    song: (n: number) => `Låt ${n}`,
+    djPlays: "DJ:n spelar låten",
+    songWas: "Låten var",
+    playSong: "Spela i Spotify",
+    playHint: "Spela låten och svara sedan: vilket år?",
+    leaderHint: "Du spelar låtarna: vid varje fråga finns en knapp som öppnar låten i Spotify.",
+    djHint: "DJ: öppna picklo.app/hit-quiz-dj i en annan mobil för att se vilken låt som har vilket nummer.",
     drawTeams: "Lotta lag med hjulet",
     drawAgain: "Lotta lagen igen",
     screenGuess: "Skriv er gissning i mobilen.",
@@ -298,6 +317,12 @@ export default function PartyRoomScreen() {
         />
       );
     }
+    const djHint =
+      room.game === "hit_quiz" ? (
+        <Text style={[type.small, { color: colors.textMuted }]}>{copy.djHint}</Text>
+      ) : room.game === "hit_year" && isHost ? (
+        <Text style={[type.small, { color: colors.textMuted }]}>{copy.leaderHint}</Text>
+      ) : null;
     const drawButton = canDraw ? (
       <Button label={drawn ? copy.drawAgain : copy.drawTeams} icon="color-wand" variant="secondary" size="md" accent={accent} onPress={() => setDrawing(true)} />
     ) : null;
@@ -328,6 +353,7 @@ export default function PartyRoomScreen() {
               ))}
               {players.length < minPlayers ? <Text style={[type.small, { color: colors.warning }]}>{copy.needPlayers(players.length, minPlayers)}</Text> : null}
             </View>
+            {djHint}
             {drawnTeams}
             <View style={{ gap: space.xs }}>
               <SectionLabel>{copy.rounds}</SectionLabel>
@@ -382,6 +408,7 @@ export default function PartyRoomScreen() {
             <ShareButton label={copy.invite} message={copy.inviteMessage(game.title, room.code)} url={inviteUrl} accentColor={accent} />
           </View>
         </Card>
+        {djHint}
         {drawnTeams}
         {drawButton}
         {isHost ? (
@@ -497,6 +524,31 @@ export default function PartyRoomScreen() {
       {action}
     </View>
   );
+  const song = room.game === "hit_quiz" || room.game === "hit_year" ? hitQuizSong(round.prompt_id) : null;
+  /**
+   * Hit Quiz. DJ version: the number the DJ looks up, and at the reveal which song it was.
+   * Year version: the question already names the song, so the game leader gets a button that
+   * opens it in Spotify (the same phone can show the game and play the music).
+   */
+  const songBanner = !song ? null : room.game === "hit_year" ? (
+    isHost ? (
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: withAlpha(accent, 0.16), borderWidth: 1, borderColor: withAlpha(accent, 0.6) }}>
+        <Ionicons name="musical-notes" size={26 * big} color={accent} />
+        <Text numberOfLines={2} style={{ flex: 1, color: colors.text, fontSize: 16 * big, lineHeight: 22 * big, fontWeight: "700" }}>
+          {room.state === "reveal" ? `${song.artist} – ${song.title}` : copy.playHint}
+        </Text>
+        <Button label={copy.playSong} icon="play" size="md" accent={accent} onPress={() => Linking.openURL(spotifySearchUrl(song))} />
+      </View>
+    ) : null
+  ) : (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: withAlpha(accent, 0.16), borderWidth: 1, borderColor: withAlpha(accent, 0.6) }}>
+      <Ionicons name="musical-notes" size={26 * big} color={accent} />
+      <Text style={{ color: accent, fontSize: 24 * big, lineHeight: 30 * big, fontWeight: "900" }}>{copy.song(song.number)}</Text>
+      <Text numberOfLines={2} style={{ flex: 1, color: colors.text, fontSize: 16 * big, lineHeight: 22 * big, fontWeight: "700" }}>
+        {room.state === "reveal" ? `${copy.songWas}: ${song.artist} – ${song.title}` : copy.djPlays}
+      </Text>
+    </View>
+  );
   const promptCard = (
     <Card accent={accent} style={{ gap: space.sm, paddingVertical: flat ? space.md : space.xl }}>
       {room.game === "most_likely" ? (
@@ -565,12 +617,12 @@ export default function PartyRoomScreen() {
   // ---------------------------------------------------------------------------
   if (room.state === "question") {
     const parsed = parseGuess(guess);
-    const canSend = room.game === "most_likely" ? !!target : room.game === "year_quiz" ? choice !== null : parsed !== null;
+    const canSend = room.game === "most_likely" ? !!target : isChoiceGame(room.game) ? choice !== null : parsed !== null;
     const send = () =>
       run("answer", async () => {
         if (room.game === "most_likely") {
           if (target) await voteForPlayer(roomId, target);
-        } else if (room.game === "year_quiz") {
+        } else if (isChoiceGame(room.game)) {
           if (choice !== null) await submitChoice(roomId, choice);
         } else {
           if (parsed === null) throw new Error(copy.enterNumber);
@@ -586,8 +638,9 @@ export default function PartyRoomScreen() {
         >
           <AnimatedEntrance enterKey={`q-${round.id}`} style={{ gap: flat ? space.md : space.lg }}>
             {header(flat ? <Button label={copy.revealNow} icon="eye-outline" accent={accent} size="sm" loading={busy === "reveal"} onPress={() => run("reveal", () => revealRound(roomId))} /> : null)}
+            {songBanner}
             {promptCard}
-            {room.game === "year_quiz" ? (
+            {isChoiceGame(room.game) ? (
               optionList({})
             ) : (
               <Text style={{ color: colors.textMuted, fontSize: 16 * big, lineHeight: 22 * big, fontWeight: "700", textAlign: "center" }}>
@@ -618,6 +671,7 @@ export default function PartyRoomScreen() {
       >
         <AnimatedEntrance enterKey={`q-${round.id}`} style={{ gap: space.md }}>
           {header()}
+          {songBanner}
           {promptCard}
           {myAnswer ? (
             <View style={{ flexDirection: "row", gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: withAlpha(colors.success, 0.12) }}>
@@ -626,7 +680,7 @@ export default function PartyRoomScreen() {
                 {copy.sent}
                 {room.game === "most_likely" && myAnswer.target_player_id ? ` (${nameOf(myAnswer.target_player_id)})` : ""}
                 {room.game === "estimate" && myAnswer.number_value !== null ? ` (${formatAnswer(Number(myAnswer.number_value), unit, language)})` : ""}
-                {room.game === "year_quiz" && myAnswer.number_value !== null ? ` (${LETTERS[Number(myAnswer.number_value)] ?? ""})` : ""}
+                {isChoiceGame(room.game) && myAnswer.number_value !== null ? ` (${LETTERS[Number(myAnswer.number_value)] ?? ""})` : ""}
               </Text>
             </View>
           ) : null}
@@ -640,7 +694,7 @@ export default function PartyRoomScreen() {
                 accent={accent}
               />
             </View>
-          ) : room.game === "year_quiz" ? (
+          ) : isChoiceGame(room.game) ? (
             <View style={{ gap: space.sm }}>
               <Text style={[type.small, { color: colors.textMuted }]}>{copy.pickHint}</Text>
               {optionList({
@@ -708,7 +762,7 @@ export default function PartyRoomScreen() {
     ) : (
       <Text style={[type.body, { color: colors.textMuted }]}>{copy.nobodyVoted}</Text>
     );
-  } else if (room.game === "year_quiz") {
+  } else if (isChoiceGame(room.game)) {
     const right = round.answer === null ? -1 : Number(round.answer);
     const pickedBy = (index: number) =>
       players.filter((p) => answers.some((a) => a.player_id === p.id && a.number_value != null && Number(a.number_value) === index));
@@ -786,6 +840,7 @@ export default function PartyRoomScreen() {
     >
       <AnimatedEntrance enterKey={`r-${round.id}`} style={{ gap: space.md }}>
         {header(flat ? <Button label={last ? copy.finish : copy.next} icon={last ? "flag" : "play-forward"} accent={accent} size="sm" loading={busy === "next"} onPress={() => run("next", () => nextRound(roomId))} /> : null)}
+        {songBanner}
         {promptCard}
         {isScreen ? null : (
           <Chip label={myPoints > 0 ? copy.youScored(myPoints) : copy.noPoints} color={myPoints > 0 ? colors.success : colors.textMuted} icon={myPoints > 0 ? "sparkles" : "remove"} />

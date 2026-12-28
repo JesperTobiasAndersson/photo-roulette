@@ -2,7 +2,7 @@ import type { Language } from "../lib/i18n";
 import type { GameArtwork } from "../ui/components";
 import { gameAccents } from "../ui/theme";
 
-export type GameId = "memematch" | "mafia" | "imposter" | "chicago" | "musicQuiz" | "trivia" | "mostLikely" | "estimate" | "charades" | "yearQuiz" | "copycat";
+export type GameId = "memematch" | "mafia" | "imposter" | "chicago" | "musicQuiz" | "trivia" | "mostLikely" | "estimate" | "charades" | "yearQuiz" | "copycat" | "hitQuiz";
 
 type Localized<T> = Record<Language, T>;
 
@@ -466,6 +466,50 @@ export const GAMES: Record<GameId, GameInfo> = {
     keywords: ["nyårsquiz 2026", "quiz om året 2026", "new year's eve quiz", "year in review quiz"],
     related: ["estimate", "mostLikely"],
   },
+  hitQuiz: {
+    id: "hitQuiz",
+    href: "/hit-quiz",
+    title: "Hit Quiz",
+    accent: gameAccents.hitQuiz,
+    icon: { emoji: "🎧", from: "#E9D5FF", to: "#7E22CE" },
+    players: "2–20",
+    tagline: {
+      en: "A hit plays: which year is it from? Music quiz for teams on the TV, run from one phone.",
+      sv: "En hit spelas: vilket år kom den? Musikquiz i lag på tv:n, allt från en mobil.",
+    },
+    howTo: {
+      en: [
+        "The screen shows a song. The game leader taps the button and plays it in Spotify.",
+        "Three years to choose from: A, B or C. Which year was the song released?",
+        "Every player or team picks an answer on a phone. One point per right answer.",
+      ],
+      sv: [
+        "Skärmen visar en låt. Spelledaren trycker på knappen och spelar den i Spotify.",
+        "Tre årtal att välja mellan: A, B eller C. Vilket år kom låten?",
+        "Varje spelare eller lag väljer ett svar i en mobil. Ett poäng per rätt svar.",
+      ],
+    },
+    about: {
+      en: [
+        "Hit Quiz is a music quiz with hits from the seventies to this year, Swedish and international. Each song comes with one question and three answers, so everyone can join in whether they know the music or just guess.",
+        "The game leader plays the songs from Spotify: every question has a button that opens the song, so one phone can both show the game on the TV and play the music. There is also a DJ version that asks for the artist and the song title too. There the screen shows only a song number, and a DJ looks the song up on a second phone.",
+      ],
+      sv: [
+        "Hit Quiz är ett musikquiz med hits från sjuttiotalet till i år, svenska och internationella. Varje låt har en fråga med tre svar, så alla kan vara med oavsett om man kan musiken eller bara chansar.",
+        "Spelledaren spelar låtarna från Spotify: vid varje fråga finns en knapp som öppnar låten, så en enda mobil kan både visa spelet på tv:n och spela musiken. Det finns också en DJ-version med frågor om artist och låttitel. Där visar skärmen bara ett låtnummer, och en DJ slår upp låten i en andra mobil.",
+      ],
+    },
+    seoTitle: {
+      en: "Hit Quiz | Music Quiz for Teams on the TV",
+      sv: "Hit Quiz | Musikquiz i lag på tv:n",
+    },
+    seoDescription: {
+      en: "Play Hit Quiz on Picklo: a free music quiz with answers A, B and C. Guess the year, the artist or the song title, in teams on the TV or with room codes.",
+      sv: "Spela Hit Quiz på Picklo: ett gratis musikquiz med svaren A, B och C. Gissa år, artist eller låttitel, i lag på tv:n eller med rumskod.",
+    },
+    keywords: ["musikquiz", "music quiz", "gissa låten", "guess the song", "musikquiz nyår"],
+    related: ["yearQuiz", "musicQuiz"],
+  },
   copycat: {
     id: "copycat",
     href: "/copycat",
@@ -514,11 +558,11 @@ export const GAMES: Record<GameId, GameInfo> = {
 
 /** How the home page groups the games. `seasonal` is the highlighted block at the top. */
 export const GAME_GROUPS: { id: string; title: Localized<string>; games: GameId[]; seasonal?: boolean }[] = [
-  { id: "new-year", title: { en: "For New Year's Eve", sv: "Till nyårsafton" }, games: ["yearQuiz", "copycat"], seasonal: true },
+  { id: "new-year", title: { en: "For New Year's Eve", sv: "Till nyårsafton" }, games: ["yearQuiz", "hitQuiz", "copycat"], seasonal: true },
   { id: "bluff", title: { en: "Bluffing games", sv: "Bluffspel" }, games: ["imposter", "mafia"] },
   { id: "party", title: { en: "Party games", sv: "Partyspel" }, games: ["mostLikely", "memematch", "charades"] },
   { id: "quiz", title: { en: "Quizzes", sv: "Quiz" }, games: ["estimate", "trivia", "musicQuiz"] },
   { id: "cards", title: { en: "Card games", sv: "Kortspel" }, games: ["chicago"] },
 ];
 
-export const GAME_ORDER: GameId[] = ["yearQuiz", "copycat", "imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];
+export const GAME_ORDER: GameId[] = ["yearQuiz", "hitQuiz", "copycat", "imposter", "mostLikely", "memematch", "mafia", "estimate", "charades", "chicago", "musicQuiz", "trivia"];

@@ -75,8 +75,8 @@ export const about: {
         {
           kind: "p",
           text: {
-            en: "MemeMatch is the only game where you upload something, namely the photos you choose to play with. Those photos are deleted after 24 hours. The privacy policy describes in full what information is handled and why.",
-            sv: "MemeMatch är det enda spelet där du laddar upp något, nämligen de bilder du väljer att spela med. De bilderna raderas efter 24 timmar. I integritetspolicyn står allt om vilken information som hanteras och varför.",
+            en: "MemeMatch is the only game where you upload something, namely the photos you choose to play with. Those photos are deleted once the room has been unused for 7 days. The privacy policy describes in full what information is handled and why.",
+            sv: "MemeMatch är det enda spelet där du laddar upp något, nämligen de bilder du väljer att spela med. De bilderna raderas när rummet inte har använts på 7 dagar. I integritetspolicyn står allt om vilken information som hanteras och varför.",
           },
         },
       ],

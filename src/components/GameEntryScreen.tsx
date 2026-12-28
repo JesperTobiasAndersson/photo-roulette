@@ -31,6 +31,8 @@ type GameEntryScreenProps = {
   createScreenRoom?: () => Promise<RoomTarget>;
   /** TV mode is played in teams with one phone each (default), or by everyone on their own phone. */
   screenTeams?: boolean;
+  /** A second way to start TV mode, shown under the main button (e.g. another version of the game). */
+  screenAlt?: { label: string; hint: string; create: () => Promise<RoomTarget> };
 };
 
 function asString(v: unknown): string {
@@ -69,7 +71,7 @@ function friendlyError(error: unknown, language: "en" | "sv", mode: "create" | "
   return raw ? `${prefix} (${translate(error)})` : prefix;
 }
 
-export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref, createScreenRoom, screenTeams = true }: GameEntryScreenProps) {
+export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHref, createScreenRoom, screenTeams = true, screenAlt }: GameEntryScreenProps) {
   const game = GAMES[gameId];
   const guide = guideForGame(gameId);
   const { language, t, translateError } = useI18n();
@@ -114,13 +116,13 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
   };
 
   const [screenLoading, setScreenLoading] = useState(false);
-  const startScreen = async () => {
-    if (!createScreenRoom) return;
+  const startScreen = async (create = createScreenRoom) => {
+    if (!create) return;
     setError(null);
     setScreenLoading(true);
     try {
       await ensureSession();
-      const target = await createScreenRoom();
+      const target = await create();
       countPlay(game.href.slice(1), "tv");
       router.push(target as any);
     } catch (err) {
@@ -290,8 +292,14 @@ export function GameEntryScreen({ gameId, createRoom, joinRoom, notice, localHre
             icon="tv-outline"
             accent={accent}
             loading={screenLoading}
-            onPress={startScreen}
+            onPress={() => startScreen()}
           />
+          {screenAlt ? (
+            <View style={{ gap: space.xs }}>
+              <Button label={screenAlt.label} icon="headset-outline" variant="ghost" size="md" accent={accent} disabled={screenLoading} onPress={() => startScreen(screenAlt.create)} />
+              <Text style={{ color: colors.textSubtle, fontSize: 13, lineHeight: 18, textAlign: "center" }}>{screenAlt.hint}</Text>
+            </View>
+          ) : null}
         </Card>
       ) : null}
 
