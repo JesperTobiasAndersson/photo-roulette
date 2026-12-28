@@ -285,6 +285,19 @@ ok(after.rounds === 0 && after.scores === 0 && after.phase === "picking" && afte
   const aliceNow = (await mine(fun.a))[0].id;
   ok(/already swapped/.test(await as(A, () => fails(q(`select memematch_swap_photo($1, $2)`, [fun.id, aliceNow])))), "memematch: one swap per game");
 
+  await as(A, () => q(`update players set swap_used = false where id = $1`, [fun.a]).catch(() => undefined));
+  ok((await q(`select swap_used from players where id = $1`, [fun.a]))[0].swap_used === true, "memematch: a player cannot hand themselves a second swap");
+  ok(!!(await as(B, () => fails(q(`insert into rounds (room_id, statement, status, round_number, statement_author) values ($1, 'Alice never wrote this', 'collecting', 8, $2)`, [fun.id, fun.a])))), "memematch: a statement cannot be pinned on a player who did not write it");
+  {
+    // A vote must point at a photo in the same round.
+    const other = (await as(A, () => q(`insert into rounds (room_id, statement, status, round_number) values ($1, 'other', 'voting', 9) returning id`, [fun.id])))[0].id;
+    const first = (await as(A, () => q(`insert into rounds (room_id, statement, status, round_number) values ($1, 'first', 'collecting', 1) returning id`, [fun.id])))[0].id;
+    const bSub = (await as(B, () => q(`insert into submissions (round_id, player_id, image_path) values ($1, $2, 'b.jpg') returning id`, [first, fun.b])))[0].id;
+    await q(`insert into submissions (round_id, player_id, image_path) values ($1, $2, 'a.jpg')`, [other, fun.a]);
+    ok(!!(await as(A, () => fails(q(`insert into votes (round_id, voter_player_id, submission_id) values ($1, $2, $3)`, [other, fun.a, bSub])))), "memematch: a vote cannot point at a photo from another round");
+    await q(`delete from rounds where id in ($1, $2)`, [other, first]);
+  }
+
   // Caption round
   ok(!!(await as(D, () => fails(q(`select memematch_start_caption_round($1, 3)`, [fun.id])))), "memematch: outsiders cannot start a caption round");
   ok(/not allowed/.test(await as(A, () => fails(q(`select memematch_start_caption_round($1, 9) as id`, [fun.id])))), "memematch: a caption round can only be round 3");
