@@ -200,3 +200,25 @@ $$;
 drop trigger if exists memematch_statements_limit on public.memematch_statements;
 create trigger memematch_statements_limit before insert on public.memematch_statements
 for each row execute function public.memematch_statements_limit();
+
+-- 5. A seat stays in its room and with its owner, and players cannot delete rounds
+--    (the app never does either; "play again" clears rounds as the database owner).
+create or replace function public.players_keep_swap_used()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_user in ('authenticated', 'anon') and (
+       new.swap_used is distinct from old.swap_used
+       or new.room_id is distinct from old.room_id
+       or new.auth_user_id is distinct from old.auth_user_id) then
+    raise exception 'This part of a player cannot be changed directly' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists players_keep_swap_used on public.players;
+create trigger players_keep_swap_used before update on public.players
+for each row execute function public.players_keep_swap_used();
+
+drop policy if exists "members delete" on public.rounds;

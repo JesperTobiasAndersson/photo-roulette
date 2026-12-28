@@ -708,9 +708,9 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   const [h1] = await as(B, () => q(`select * from party_rounds where room_id = $1 and round_number = 1`, [hq.room_id]));
   const hRight = Number((await q(`select answer from party_prompts where id = $1`, [h1.prompt_id]))[0].answer);
   await as(A, () => q(`select party_answer($1, null, $2)`, [hq.room_id, hRight]));
-  await as(B, () => q(`select party_answer($1, null, $2)`, [hq.room_id, (hRight + 1) % 3]));
+  await as(B, () => q(`select party_answer($1, null, $2)`, [hq.room_id, (hRight + 1) % 4]));
   const hPts = Object.fromEntries((await as(B, () => q(`select id, score from party_players where room_id = $1`, [hq.room_id]))).map((p) => [p.id, p.score]));
-  ok(/^hq-\d{3}$/.test(h1.prompt_id) && h1.options_sv.length === 3 && hPts[hq.player_id] === 1 && hPts[hqB.player_id] === 0, "hit quiz: three options, the right one scores a point");
+  ok(/^hq-\d{3}$/.test(h1.prompt_id) && h1.options_sv.length === 4 && hPts[hq.player_id] === 1 && hPts[hqB.player_id] === 0, "hit quiz: four options, the right one scores a point");
   // The one-device version asks only for the year, once per song.
   const hy = await create("hit_year");
   await join(B, "hit_year", hy.code, "Bob");
@@ -718,15 +718,16 @@ ok(!!(await as(B, () => fails(q(`insert into music_quiz_library (spotify_url, ca
   const [hy1] = await as(B, () => q(`select * from party_rounds where room_id = $1 and round_number = 1`, [hy.room_id]));
   const hyRight = Number((await q(`select answer from party_prompts where id = $1`, [hy1.prompt_id]))[0].answer);
   await as(A, () => q(`select party_answer($1, null, $2)`, [hy.room_id, hyRight]));
-  await as(B, () => q(`select party_answer($1, null, $2)`, [hy.room_id, (hyRight + 1) % 3]));
+  await as(B, () => q(`select party_answer($1, null, $2)`, [hy.room_id, (hyRight + 1) % 4]));
+  ok(!!(await as(B, () => fails(q(`select party_answer($1, null, 4)`, [hy.room_id])))), "hit quiz: there is no fifth answer");
   const hyPts = (await as(B, () => q(`select score from party_players where id = $1`, [hy.player_id])))[0].score;
-  ok(/^hy-\d{3}$/.test(hy1.prompt_id) && hy1.options_sv.every((o) => /^(19|20)\d\d$/.test(o)) && hyPts === 1, "hit quiz year version: three years, the right one scores a point");
-  const hyBank = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'hit_year'`);
+  ok(/^hy-\d{3}$/.test(hy1.prompt_id) && hy1.options_sv.every((o) => /^(19|20)\d\d$/.test(o)) && hyPts === 1, "hit quiz year version: four years, the right one scores a point");
+  const hyBank = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 4 and answer in (0,1,2,3) and (select count(distinct o) from jsonb_array_elements_text(options_sv) o) = 4)::int good from party_prompts where game = 'hit_year'`);
   const hqBank = await q(`select count(*)::int n from party_prompts where game = 'hit_quiz'`);
   ok(hyBank[0].n === hqBank[0].n && hyBank[0].n === hyBank[0].good, `hit quiz year version: one valid year question per song (${hyBank[0].n})`);
   ok(!!(await as(B, () => fails(q(`select party_join_room('hit_quiz', $1, 'Cia')`, [hy.code])))), "hit quiz: a room of one version cannot be joined as the other");
-  const hits = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 3 and answer in (0,1,2))::int good from party_prompts where game = 'hit_quiz'`);
-  ok(hits[0].n >= 40 && hits[0].n === hits[0].good, `hit quiz: every song has three options and a valid answer (${hits[0].n})`);
+  const hits = await q(`select count(*)::int n, count(*) filter (where jsonb_array_length(options_sv) = 4 and answer in (0,1,2,3) and (select count(distinct o) from jsonb_array_elements_text(options_sv) o) = 4)::int good from party_prompts where game = 'hit_quiz'`);
+  ok(hits[0].n >= 100 && hits[0].n === hits[0].good, `hit quiz: every song has four different options and a valid answer (${hits[0].n})`);
 
   // TV mode: the screen hosts but does not play.
   const tv = await as(D, async () => (await q(`select party_create_screen_room('year_quiz') as r`))[0].r);
@@ -776,6 +777,11 @@ await as(A, () => q(`select picklo_count('mafia', 'hacked')`));
   ok((await q(`select plays from picklo_play_counts where game = 'quiz-2026'`))[0].plays === 2, "stats: players cannot change the counts");
   ok((await q(`select total from picklo_play_summary where game = 'quiz-2026'`))[0].total === 2, "stats: the summary adds it up");
 }
+
+// The notification channel is private, and a missing push service never stops a game.
+await q(`insert into picklo_private (key, value) values ('ntfy_topic', 'test-topic') on conflict (key) do update set value = excluded.value`);
+ok((await as(A, () => q(`select * from picklo_private`).then((r) => r.length, () => 0))) === 0, "notify: players cannot read the private settings");
+ok(!(await as(A, () => fails(q(`update rooms set phase = 'playing' where id = $1`, [room.id])))) && (await q(`select phase from rooms where id = $1`, [room.id]))[0].phase === "playing", "notify: starting a game works without the push service");
 
 // --- Housekeeping --------------------------------------------------------------
 ok(!!(await as(A, () => fails(q(`select picklo_cleanup()`)))), "players cannot call cleanup");

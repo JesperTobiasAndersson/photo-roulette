@@ -480,22 +480,22 @@ export const GAMES: Record<GameId, GameInfo> = {
     howTo: {
       en: [
         "The screen shows a song. The game leader taps the button and plays it in Spotify.",
-        "Three years to choose from: A, B or C. Which year was the song released?",
+        "Four years to choose from: A, B, C or D. Which year was the song released?",
         "Every player or team picks an answer on a phone. One point per right answer.",
       ],
       sv: [
         "Skärmen visar en låt. Spelledaren trycker på knappen och spelar den i Spotify.",
-        "Tre årtal att välja mellan: A, B eller C. Vilket år kom låten?",
+        "Fyra årtal att välja mellan: A, B, C eller D. Vilket år kom låten?",
         "Varje spelare eller lag väljer ett svar i en mobil. Ett poäng per rätt svar.",
       ],
     },
     about: {
       en: [
-        "Hit Quiz is a music quiz with hits from the seventies to this year, Swedish and international. Each song comes with one question and three answers, so everyone can join in whether they know the music or just guess.",
+        "Hit Quiz is a music quiz with hits from the seventies to this year, Swedish and international. There are over a hundred songs, and each comes with one question and four answers, so everyone can join in whether they know the music or just guess.",
         "The game leader plays the songs from Spotify: every question has a button that opens the song, so one phone can both show the game on the TV and play the music. There is also a DJ version that asks for the artist and the song title too. There the screen shows only a song number, and a DJ looks the song up on a second phone.",
       ],
       sv: [
-        "Hit Quiz är ett musikquiz med hits från sjuttiotalet till i år, svenska och internationella. Varje låt har en fråga med tre svar, så alla kan vara med oavsett om man kan musiken eller bara chansar.",
+        "Hit Quiz är ett musikquiz med hits från sjuttiotalet till i år, svenska och internationella. Det finns över hundra låtar, och varje låt har en fråga med fyra svar, så alla kan vara med oavsett om man kan musiken eller bara chansar.",
         "Spelledaren spelar låtarna från Spotify: vid varje fråga finns en knapp som öppnar låten, så en enda mobil kan både visa spelet på tv:n och spela musiken. Det finns också en DJ-version med frågor om artist och låttitel. Där visar skärmen bara ett låtnummer, och en DJ slår upp låten i en andra mobil.",
       ],
     },
@@ -504,8 +504,8 @@ export const GAMES: Record<GameId, GameInfo> = {
       sv: "Hit Quiz | Musikquiz i lag på tv:n",
     },
     seoDescription: {
-      en: "Play Hit Quiz on Picklo: a free music quiz with answers A, B and C. Guess the year, the artist or the song title, in teams on the TV or with room codes.",
-      sv: "Spela Hit Quiz på Picklo: ett gratis musikquiz med svaren A, B och C. Gissa år, artist eller låttitel, i lag på tv:n eller med rumskod.",
+      en: "Play Hit Quiz on Picklo: a free music quiz with four answers to choose from. Guess the year, the artist or the song title, in teams on the TV or with room codes.",
+      sv: "Spela Hit Quiz på Picklo: ett gratis musikquiz med fyra svarsalternativ. Gissa år, artist eller låttitel, i lag på tv:n eller med rumskod.",
     },
     keywords: ["musikquiz", "music quiz", "gissa låten", "guess the song", "musikquiz nyår"],
     related: ["yearQuiz", "musicQuiz"],
