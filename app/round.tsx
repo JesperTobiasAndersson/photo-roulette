@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { getRandomStatement, getStatementText, type StatementCategory } from "../src/constants/statements";
+import { CATEGORY_COLOR, CATEGORY_LABEL, getStatementText, type StatementCategory } from "../src/constants/statements";
+import { createNextRound } from "../src/games/memematch/rounds";
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -8,7 +9,7 @@ import { supabase } from "../src/lib/supabase";
 import { useI18n } from "../src/lib/i18n";
 import { confirmAction, showAlert } from "../src/lib/notify";
 import { GAMES } from "../src/games/catalog";
-import { Card, Chip, Screen, TopBar, onAccent, type IconName } from "../src/ui/components";
+import { Button, Card, Chip, Screen, TextField, TopBar, onAccent, type IconName } from "../src/ui/components";
 import { colors, radius, space, type, withAlpha } from "../src/ui/theme";
 
 // supabase.channel() returns an EXISTING channel with the same name. When one screen replaces
@@ -21,7 +22,7 @@ const ACCENT = GAME.accent;
 
 const TOTAL_ROUNDS = 5;
 
-type Submission = { id: string; player_id: string; image_path: string };
+type Submission = { id: string; player_id: string; image_path: string; caption?: string | null };
 type PlayerImage = { id: string; image_path: string };
 
 function asString(v: unknown): string | undefined {
@@ -51,6 +52,18 @@ export default function RoundScreen() {
   const [statement, setStatement] = useState("");
   const [status, setStatus] = useState<"collecting" | "voting" | "done">("collecting");
   const [roundNumber, setRoundNumber] = useState<number>(0);
+  // "caption" rounds show one photo (roundImage) and the players write a caption for it.
+  const [kind, setKind] = useState<"photo" | "caption">("photo");
+  const [roundImage, setRoundImage] = useState<string | null>(null);
+  const [statementAuthor, setStatementAuthor] = useState<string | null>(null);
+  const [players, setPlayers] = useState<{ id: string; name: string }[]>([]);
+  const [myGuessPlayerId, setMyGuessPlayerId] = useState<string | null>(null);
+  /** The photo tapped in the vote, waiting for the "who played it?" guess. */
+  const [pendingVoteId, setPendingVoteId] = useState<string | null>(null);
+  const [swapUsed, setSwapUsed] = useState(true);
+  const [swapMode, setSwapMode] = useState(false);
+  const [swapNotice, setSwapNotice] = useState(false);
+  const [captionDraft, setCaptionDraft] = useState("");
 
   const [hostId, setHostId] = useState<string>("");
   const [statementCategory, setStatementCategory] = useState<StatementCategory>("innocent");
@@ -125,12 +138,13 @@ export default function RoundScreen() {
 
   const loadPlayerCount = async () => {
     if (!roomId) return;
-    const { count, error } = await supabase
-      .from("players")
-      .select("*", { count: "exact", head: true })
-      .eq("room_id", roomId);
-
-    if (!error) setPlayerCount(count ?? 0);
+    const { data, error } = await supabase.from("players").select("*").eq("room_id", roomId);
+    if (error) return;
+    setPlayerCount(data.length);
+    setPlayers(data.map((p: any) => ({ id: p.id as string, name: p.name as string })));
+    const me = data.find((p: any) => p.id === playerId) as any;
+    // Older databases have no swap: then it stays hidden.
+    setSwapUsed(me && typeof me.swap_used === "boolean" ? me.swap_used : true);
   };
 
   const loadHost = async () => {
@@ -151,12 +165,15 @@ export default function RoundScreen() {
     if (!roundId) return;
     const { data, error } = await supabase
       .from("rounds")
-      .select("statement,status,round_number,ends_at")
+      .select("*")
       .eq("id", roundId)
       .single();
 
     if (error) return showAlert(copy.errorTitle, error.message);
 
+    setKind(data.kind === "caption" ? "caption" : "photo");
+    setRoundImage((data.image_path as string | null) ?? null);
+    setStatementAuthor((data.statement_author as string | null) ?? null);
     setStatement(data.statement ?? "");
     setStatus(data.status);
     setRoundNumber(data.round_number ?? 0);
@@ -167,7 +184,7 @@ export default function RoundScreen() {
     if (!roundId) return;
     const { data, error } = await supabase
       .from("submissions")
-      .select("id,player_id,image_path")
+      .select("*")
       .eq("round_id", roundId);
 
     if (error) return showAlert(copy.errorTitle, error.message);
@@ -183,13 +200,14 @@ export default function RoundScreen() {
     if (!roundId || !playerId) return;
     const { data, error } = await supabase
       .from("votes")
-      .select("submission_id")
+      .select("*")
       .eq("round_id", roundId)
       .eq("voter_player_id", playerId)
       .maybeSingle();
 
     if (error) return showAlert(copy.errorTitle, error.message);
     setMyVoteSubmissionId(data?.submission_id ?? null);
+    setMyGuessPlayerId((data?.guess_player_id as string | null) ?? null);
   };
 
   const loadVoteCounts = async () => {
@@ -248,6 +266,12 @@ export default function RoundScreen() {
   // ✅ reset only the nav guard when round changes
   useEffect(() => {
     lastSeenRoundIdRef.current = null;
+    // The screen is reused from round to round: nothing typed or tapped may leak into the next one.
+    setCaptionDraft("");
+    setPendingVoteId(null);
+    setSwapMode(false);
+    setSwapNotice(false);
+    setMyGuessPlayerId(null);
   }, [roundId]);
 
   // Prefetch för “handen” (collecting)
@@ -650,82 +674,83 @@ useEffect(() => {
         return;
       }
 
-      const { data: usedRows, error: usedErr } = await supabase
-        .from("rounds")
-        .select("statement")
-        .eq("room_id", roomId);
-
-      if (usedErr) {
-        showAlert(copy.errorTitle, usedErr.message);
+      const created = await createNextRound(roomId, nextNumber);
+      if ("error" in created) {
+        showAlert(copy.errorTitle, created.error);
         return;
       }
 
-      const usedStatements = (usedRows ?? [])
-        .map((r: any) => r.statement)
-        .filter((s: any): s is string => typeof s === "string" && s.length > 0);
-
-      const statement = getRandomStatement({ exclude: usedStatements, category: statementCategory });
-      const endsAt = new Date(Date.now() + 60_000).toISOString();
-
-      const { data, error } = await supabase
-        .from("rounds")
-        .insert({
-          room_id: roomId,
-          statement,
-          status: "collecting",
-          ends_at: endsAt,
-          round_number: nextNumber,
-        })
-        .select("id")
-        .single();
-
-      if (error) {
-        const msg = (error.message || "").toLowerCase();
-        if (msg.includes("duplicate") || msg.includes("unique") || msg.includes("rounds_room_roundnumber_unique")) {
-          return; // någon annan skapade redan
-        }
-        showAlert(copy.errorTitle, error.message);
-        return;
-      }
-
-      skipNextInsertNavRef.current = data.id;
-      router.replace({ pathname: "/round", params: { roomId, playerId, roundId: data.id } });
+      skipNextInsertNavRef.current = created.id;
+      router.replace({ pathname: "/round", params: { roomId, playerId, roundId: created.id } });
     } finally {
       advancingRoundRef.current = false;
       setAdvancingRound(false);
     }
   };
 
-  const castVote = async (submissionId: string) => {
+  /** Votes for a photo (or caption). `guess` is who the voter thinks played it: right = bonus point. */
+  const castVote = async (submissionId: string, guess: string | null) => {
     if (!roundId || !playerId) return;
-
-    if (submissionId === mySubmissionId) {
-      // tapping the same image again does nothing
-      return;
-    }
-
     if (submissionId === mySubmissionId) return;
 
     try {
       if (myVoteSubmissionId) {
-        // change existing vote
         const { error: updErr } = await supabase
           .from("votes")
-          .update({ submission_id: submissionId })
+          .update({ submission_id: submissionId, guess_player_id: guess })
           .eq("round_id", roundId)
           .eq("voter_player_id", playerId);
         if (updErr) return showAlert(copy.voteError, updErr.message);
       } else {
         const { error } = await supabase
           .from("votes")
-          .insert({ round_id: roundId, voter_player_id: playerId, submission_id: submissionId });
+          .insert({ round_id: roundId, voter_player_id: playerId, submission_id: submissionId, guess_player_id: guess });
         if (error) return showAlert(copy.voteError, error.message);
       }
 
       setMyVoteSubmissionId(submissionId);
+      setMyGuessPlayerId(guess);
       tryAutoAdvance();
     } catch (e) {
-      console.error('vote error', e);
+      console.error("vote error", e);
+    } finally {
+      setPendingVoteId(null);
+    }
+  };
+
+  const submitCaption = async () => {
+    const text = captionDraft.trim().replace(/\s+/g, " ").slice(0, 140);
+    if (!roundId || !playerId || !roundImage || mySubmissionId || submitting || text.length === 0) return;
+    setSubmitting(true);
+    try {
+      const { data: sub, error } = await supabase
+        .from("submissions")
+        .insert({ round_id: roundId, player_id: playerId, image_path: roundImage, caption: text })
+        .select("id")
+        .single();
+      if (error) return showAlert(copy.errorTitle, error.message);
+      setMySubmissionId(sub.id);
+      tryAutoAdvance();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  /** Once per game: trade one of your photos for a random one from another player's hand. */
+  const swapPhoto = async (item: PlayerImage) => {
+    if (!roomId || submitting) return;
+    setSubmitting(true);
+    setPendingImageId(item.id);
+    try {
+      const { error } = await supabase.rpc("memematch_swap_photo", { p_room: roomId, p_image: item.id });
+      if (error) return showAlert(copy.errorTitle, error.message);
+      setSwapUsed(true);
+      await loadAvailableImages();
+      setSwapNotice(true);
+    } finally {
+      setSwapMode(false);
+      setPendingImageId(null);
+      setSubmitting(false);
     }
   };
 
@@ -733,15 +758,19 @@ useEffect(() => {
     let bestId: string | null = null;
     let best = -1;
     let bestPath: string | null = null;
+    let bestPlayer: string | null = null;
+    let bestCaption: string | null = null;
     for (const s of submissions) {
       const c = voteCounts[s.id] ?? 0;
       if (c > best) {
         best = c;
         bestId = s.id;
         bestPath = s.image_path;
+        bestPlayer = s.player_id;
+        bestCaption = s.caption ?? null;
       }
     }
-    return { submissionId: bestId, votes: best < 0 ? 0 : best, imagePath: bestPath };
+    return { submissionId: bestId, votes: best < 0 ? 0 : best, imagePath: bestPath, playerId: bestPlayer, caption: bestCaption };
   }, [submissions, voteCounts]);
 
   const copy =
@@ -839,18 +868,68 @@ useEffect(() => {
           alreadySubmitted: "You've already submitted ✅",
         };
 
+  const copy2 =
+    language === "sv"
+      ? {
+          doublePoints: "Dubbla poäng",
+          ownStatement: "Eget påstående",
+          writtenBy: "Skrivet av",
+          captionTitle: "Bildtext-runda",
+          captionBody: "Skriv den roligaste bildtexten till bilden.",
+          captionPlaceholder: "Din bildtext",
+          captionSend: "Skicka bildtext",
+          captionWrite: "Skriv en bildtext",
+          captionVote: "Rösta på den roligaste bildtexten",
+          captionVoteHint: "Tryck på en bildtext för att rösta, men inte din egen.",
+          yourCaption: "Din bildtext",
+          guessTitle: "Vem ligger bakom den?",
+          guessBody: "Rätt gissning ger en bonuspoäng.",
+          guessSkip: "Rösta utan att gissa",
+          guessRight: "Du gissade rätt: +1 poäng",
+          guessWrong: "Fel gissning den här gången",
+          swap: "Byt en bild (en gång per match)",
+          swapHint: "Tryck på bilden du vill byta bort. Du får en slumpad bild från en annan spelare.",
+          swapCancel: "Avbryt bytet",
+          swapDoneTitle: "Bytt!",
+          swapDoneBody: "Du har fått en bild från en annan spelare, och de har fått din.",
+          by: "av",
+        }
+      : {
+          doublePoints: "Double points",
+          ownStatement: "Own statement",
+          writtenBy: "Written by",
+          captionTitle: "Caption round",
+          captionBody: "Write the funniest caption for the photo.",
+          captionPlaceholder: "Your caption",
+          captionSend: "Send caption",
+          captionWrite: "Write a caption",
+          captionVote: "Vote for the funniest caption",
+          captionVoteHint: "Tap a caption to vote, not your own.",
+          yourCaption: "Your caption",
+          guessTitle: "Who is behind it?",
+          guessBody: "A right guess gives a bonus point.",
+          guessSkip: "Vote without guessing",
+          guessRight: "You guessed right: +1 point",
+          guessWrong: "Wrong guess this time",
+          swap: "Swap a photo (once per game)",
+          swapHint: "Tap the photo you want to give away. You get a random photo from another player.",
+          swapCancel: "Cancel the swap",
+          swapDoneTitle: "Swapped!",
+          swapDoneBody: "You got a photo from another player, and they got yours.",
+          by: "by",
+        };
+
   const { width: windowWidth } = useWindowDimensions();
   const [pendingImageId, setPendingImageId] = useState<string | null>(null);
 
-  const categoryLabel =
-    statementCategory === "adult"
-      ? copy.categoryAdult
-      : statementCategory === "gross"
-      ? copy.categoryGross
-      : copy.categoryInnocent;
-
-  const categoryColor =
-    statementCategory === "adult" ? "#EC4899" : statementCategory === "gross" ? "#F97316" : colors.success;
+  const isCaption = kind === "caption";
+  const nameOf = (id: string | null | undefined) => players.find((p) => p.id === id)?.name ?? "";
+  const categoryLabel = (CATEGORY_LABEL[statementCategory] ?? CATEGORY_LABEL.innocent)[language].toUpperCase();
+  const categoryColor = CATEGORY_COLOR[statementCategory] ?? colors.success;
+  // Who the voter can guess between: everyone who played this round, except themselves.
+  const guessCandidates = players.filter((p) => p.id !== playerId && submissions.some((sub) => sub.player_id === p.id));
+  const votedSubmission = submissions.find((sub) => sub.id === myVoteSubmissionId);
+  const guessedRight = !!votedSubmission && !!myGuessPlayerId && votedSubmission.player_id === myGuessPlayerId;
 
   const isFinalRound = roundNumber >= TOTAL_ROUNDS;
   // Same rules as advance_round_if_ready: players who joined mid-match don't hold the round up,
@@ -862,7 +941,7 @@ useEffect(() => {
   // Joined after the match started (no photos) or didn't play a photo this round: watch, don't vote.
   const spectating =
     status === "collecting"
-      ? handLoaded && !mySubmissionId && availableImages.length === 0
+      ? !isCaption && handLoaded && !mySubmissionId && availableImages.length === 0
       : status === "voting" && !mySubmissionId && submissions.length > 0;
   const waitingLine = (n: number) =>
     n > 0 ? (n === 1 ? copy.waitingOne : copy.waitingMany.replace("{count}", String(n))) : copy.waitingForOthers;
@@ -879,6 +958,7 @@ useEffect(() => {
 
   const pickFromHand = async (item: PlayerImage) => {
     if (submitting || mySubmissionId) return;
+    if (swapMode) return swapPhoto(item);
     setPendingImageId(item.id);
     try {
       await submitFromHand(item.id, item.image_path);
@@ -899,6 +979,10 @@ useEffect(() => {
       : status === "collecting"
       ? mySubmissionId
         ? { icon: "hourglass-outline", color: ACCENT, title: waitingLine(remainingSubmissions), body: copy.waitingForOthersBody, spinner: true }
+        : isCaption
+        ? { icon: "create-outline", color: ACCENT, title: copy2.captionWrite, body: copy2.captionBody }
+        : swapMode
+        ? { icon: "swap-horizontal", color: colors.warning, title: copy2.swap, body: copy2.swapHint }
         : {
             icon: "hand-left-outline",
             color: ACCENT,
@@ -913,10 +997,49 @@ useEffect(() => {
             title: `${copy.youVoted} · ${waitingLine(remainingVotes)}`,
             body: copy.changeVoteHint,
           }
+        : isCaption
+        ? { icon: "heart-outline", color: ACCENT, title: copy2.captionVote, body: copy2.captionVoteHint }
         : { icon: "heart-outline", color: ACCENT, title: copy.voteFunniest, body: copy.voteHint }
-      : { icon: "trophy", color: colors.warning, title: `${copy.winnerLabel}: ${votesText(winner.votes)}` };
+      : {
+          icon: "trophy",
+          color: colors.warning,
+          title: `${copy.winnerLabel}: ${nameOf(winner.playerId) ? `${nameOf(winner.playerId)} · ` : ""}${votesText(winner.votes)}`,
+          body: myGuessPlayerId ? (guessedRight ? copy2.guessRight : copy2.guessWrong) : undefined,
+        };
 
-  const footer = (
+  const pendingVote = status === "voting" && pendingVoteId ? submissions.find((sub) => sub.id === pendingVoteId) : undefined;
+  const guessPanel = pendingVote ? (
+    <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: withAlpha(ACCENT, 0.6) }}>
+      <View>
+        <Text style={[type.bodyStrong, { color: colors.text }]}>{copy2.guessTitle}</Text>
+        <Text style={[type.small, { color: colors.textMuted }]}>{copy2.guessBody}</Text>
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+        {guessCandidates.map((p) => (
+          <Pressable
+            key={p.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${copy2.guessTitle} ${p.name}`}
+            onPress={() => castVote(pendingVote.id, p.id)}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              justifyContent: "center",
+              paddingHorizontal: space.md,
+              borderRadius: radius.pill,
+              borderWidth: 1,
+              borderColor: withAlpha(ACCENT, 0.6),
+              backgroundColor: withAlpha(ACCENT, pressed ? 0.35 : 0.16),
+            })}
+          >
+            <Text numberOfLines={1} style={{ color: colors.text, fontSize: 15, fontWeight: "800", maxWidth: 160 }}>{p.name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Button label={copy2.guessSkip} variant="ghost" size="sm" onPress={() => castVote(pendingVote.id, null)} />
+    </View>
+  ) : null;
+
+  const footer = guessPanel ?? (
     <View
       accessibilityLiveRegion="polite"
       style={{
@@ -963,6 +1086,7 @@ useEffect(() => {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Animated.View style={{ flex: 1, opacity: transitionAnim }}>
         <Screen
+          keepKeyboard
           topBar={
             <TopBar
               title={`${copy.roundLabel} ${roundNumber || "–"}/${TOTAL_ROUNDS}`}
@@ -996,18 +1120,92 @@ useEffect(() => {
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
-              <Text style={[type.caption, { color: ACCENT, textTransform: "uppercase" }]}>{copy.statementTitle}</Text>
-              <Chip label={categoryLabel} color={categoryColor} />
+              <Text style={[type.caption, { color: ACCENT, textTransform: "uppercase" }]}>{isCaption ? copy2.captionTitle : copy.statementTitle}</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: space.xs, flexShrink: 1 }}>
+                {isFinalRound ? <Chip label={copy2.doublePoints} color={colors.warning} icon="flash" /> : null}
+                {isCaption ? null : statementAuthor ? <Chip label={copy2.ownStatement} color={ACCENT} icon="create-outline" /> : <Chip label={categoryLabel} color={categoryColor} />}
+              </View>
             </View>
             <Text style={{ color: colors.text, fontSize: 22, lineHeight: 29, fontWeight: "900" }}>
-              {getStatementText(statement, language) || "..."}
+              {isCaption ? copy2.captionBody : getStatementText(statement, language) || "..."}
             </Text>
+            {statementAuthor && status === "done" && nameOf(statementAuthor) ? (
+              <Text style={[type.small, { color: colors.textMuted }]}>{`${copy2.writtenBy} ${nameOf(statementAuthor)}`}</Text>
+            ) : null}
           </Animated.View>
 
+          {isCaption && roundImage ? (
+            <View style={{ alignItems: "center" }}>
+              <Image
+                source={{ uri: publicUrlFor(roundImage) }}
+                style={{ width: "100%", maxWidth: 420, aspectRatio: 1, borderRadius: radius.lg, backgroundColor: colors.sunken }}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+            </View>
+          ) : null}
+
           {/* Main grid */}
-          {status === "collecting" ? (
+          {isCaption ? (
+            status === "collecting" ? (
+              mySubmissionId ? (
+                <Card style={{ alignItems: "center", paddingVertical: space.xl }}>
+                  <Ionicons name="checkmark-circle" size={44} color={colors.success} />
+                  <Text style={[type.heading, { color: colors.text, textAlign: "center" }]}>{copy.submitted}</Text>
+                  <Text style={[type.body, { color: colors.textMuted, textAlign: "center" }]}>{copy.waitingForOthersBody}</Text>
+                </Card>
+              ) : (
+                <View style={{ gap: space.sm }}>
+                  <TextField value={captionDraft} onChangeText={setCaptionDraft} placeholder={copy2.captionPlaceholder} maxLength={140} accent={ACCENT} onSubmitEditing={submitCaption} returnKeyType="send" />
+                  <Button label={copy2.captionSend} icon="send" accent={ACCENT} loading={submitting} disabled={captionDraft.trim().length === 0} onPress={submitCaption} />
+                </View>
+              )
+            ) : (
+              <View style={{ gap: space.sm }}>
+                {submissions.map((item) => {
+                  const votes = voteCounts[item.id] ?? 0;
+                  const isMine = item.id === mySubmissionId;
+                  const isVoted = item.id === myVoteSubmissionId;
+                  const isPending = item.id === pendingVoteId;
+                  const isWinner = status === "done" && winner.submissionId === item.id;
+                  const canVote = status === "voting" && !isMine && !isVoted && !spectating;
+                  const stateColor = isWinner ? colors.warning : isVoted ? colors.success : isPending ? ACCENT : null;
+                  const label = isWinner ? copy.cardWinner : isVoted ? copy.yourVote : isMine ? copy2.yourCaption : null;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => canVote && setPendingVoteId(item.id)}
+                      disabled={!canVote}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isVoted, disabled: !canVote }}
+                      accessibilityLabel={`${label ?? copy2.captionVote}: ${item.caption ?? ""}`}
+                      style={({ pressed }) => ({
+                        gap: space.xs,
+                        padding: space.md,
+                        borderRadius: radius.md,
+                        borderWidth: stateColor ? 3 : 1,
+                        borderColor: stateColor ?? colors.border,
+                        backgroundColor: colors.surface,
+                        opacity: isMine && status === "voting" ? 0.55 : 1,
+                        transform: [{ scale: pressed && canVote ? 0.98 : 1 }],
+                      })}
+                    >
+                      <Text style={{ color: colors.text, fontSize: 18, lineHeight: 25, fontWeight: "800" }}>{item.caption || "…"}</Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
+                        <Text numberOfLines={1} style={[type.small, { color: stateColor ?? colors.textMuted, fontWeight: "800", flex: 1 }]}>
+                          {[label, status === "done" ? nameOf(item.player_id) : null].filter(Boolean).join(" · ")}
+                        </Text>
+                        <Text style={[type.small, { color: colors.textMuted, fontWeight: "800" }]}>{votesText(votes)}</Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )
+          ) : status === "collecting" ? (
             !mySubmissionId ? (
               availableImages.length > 0 ? (
+                <>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -space.xs }}>
                   {availableImages.map((item) => {
                     const uri = publicUrlFor(item.image_path);
@@ -1024,8 +1222,8 @@ useEffect(() => {
                             aspectRatio: 0.8,
                             borderRadius: radius.md,
                             overflow: "hidden",
-                            borderWidth: isPending ? 3 : 1,
-                            borderColor: isPending ? ACCENT : colors.border,
+                            borderWidth: isPending || swapMode ? 3 : 1,
+                            borderColor: isPending ? ACCENT : swapMode ? colors.warning : colors.border,
                             backgroundColor: colors.sunken,
                             opacity: submitting && !isPending ? 0.45 : 1,
                             transform: [{ scale: pressed ? 0.97 : 1 }],
@@ -1054,6 +1252,22 @@ useEffect(() => {
                     );
                   })}
                 </View>
+                {swapNotice ? (
+                  <Text accessibilityLiveRegion="polite" style={[type.small, { color: colors.success, textAlign: "center", fontWeight: "800" }]}>
+                    {`${copy2.swapDoneTitle} ${copy2.swapDoneBody}`}
+                  </Text>
+                ) : null}
+                {!swapUsed || swapMode ? (
+                  <Button
+                    label={swapMode ? copy2.swapCancel : copy2.swap}
+                    icon="swap-horizontal"
+                    variant="ghost"
+                    size="md"
+                    disabled={submitting}
+                    onPress={() => setSwapMode((on) => !on)}
+                  />
+                ) : null}
+                </>
               ) : (
                 <Text style={[type.body, { color: colors.textMuted, textAlign: "center" }]}>
                   {spectating ? copy.spectatingBody : copy.noImagesLeft}
@@ -1076,10 +1290,11 @@ useEffect(() => {
 
                 const isMine = item.id === mySubmissionId;
                 const isVoted = item.id === myVoteSubmissionId;
+                const isPendingVote = item.id === pendingVoteId && status === "voting";
                 const isWinner = status === "done" && winner.submissionId === item.id;
                 const canVote = status === "voting" && !isMine && !isVoted && !spectating;
 
-                const stateColor = isWinner ? colors.warning : isVoted ? colors.success : isMine ? colors.textMuted : null;
+                const stateColor = isWinner ? colors.warning : isVoted ? colors.success : isPendingVote ? ACCENT : isMine ? colors.textMuted : null;
                 const stateLabel = isWinner
                   ? copy.cardWinner
                   : isVoted
@@ -1093,9 +1308,8 @@ useEffect(() => {
                   <View key={item.id} style={tileStyle}>
                     <Pressable
                       onPress={() => {
-                        if (canVote) {
-                          castVote(item.id);
-                        }
+                        // The vote is sent together with the guess (see the panel at the bottom).
+                        if (canVote) setPendingVoteId(item.id);
                       }}
                       disabled={!canVote}
                       accessibilityRole="button"
@@ -1155,6 +1369,23 @@ useEffect(() => {
                       >
                         <Text style={{ color: colors.text, fontSize: 13, fontWeight: "800" }}>{votesText(votes)}</Text>
                       </View>
+
+                      {status === "done" && nameOf(item.player_id) ? (
+                        <View
+                          style={{
+                            position: "absolute",
+                            bottom: space.sm,
+                            left: space.sm,
+                            maxWidth: "60%",
+                            paddingHorizontal: space.sm,
+                            paddingVertical: 4,
+                            borderRadius: radius.pill,
+                            backgroundColor: colors.overlay,
+                          }}
+                        >
+                          <Text numberOfLines={1} style={{ color: colors.text, fontSize: 13, fontWeight: "800" }}>{nameOf(item.player_id)}</Text>
+                        </View>
+                      ) : null}
                     </Pressable>
                   </View>
                 );
@@ -1206,7 +1437,13 @@ useEffect(() => {
             </View>
 
             <View style={{ alignItems: "center", gap: space.sm }}>
-              <Text style={[type.heading, { color: colors.warning }]}>{votesText(winner.votes)}</Text>
+              {isCaption && winner.caption ? (
+                <Text style={{ color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: "900", textAlign: "center", maxWidth: 360 }}>{`“${winner.caption}”`}</Text>
+              ) : null}
+              <Text style={[type.heading, { color: colors.warning }]}>
+                {nameOf(winner.playerId) ? `${nameOf(winner.playerId)} · ` : ""}
+                {votesText(winner.votes)}
+              </Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
                 <ActivityIndicator color={colors.textMuted} size="small" />
                 <Text style={[type.bodyStrong, { color: colors.textMuted }]}>

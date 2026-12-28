@@ -1,17 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { getStatementText } from "../src/constants/statements";
+import { ShareResultButton } from "../src/components/ShareResultButton";
 import { useLocalSearchParams, router } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useI18n } from "../src/lib/i18n";
 import { showAlert } from "../src/lib/notify";
-import { ShareButton } from "../src/components/ShareButton";
 import { SupportPicklo } from "../src/components/SupportPicklo";
 import { PlayAgainFooter } from "../src/components/PlayAgainFooter";
 import { playMemeMatchAgain } from "../src/games/memematch/api";
 import { GAMES } from "../src/games/catalog";
 import { Button, Card, Chip, Screen, SectionLabel, TopBar } from "../src/ui/components";
 import { colors, radius, space, type, withAlpha } from "../src/ui/theme";
-import { siteUrl } from "../src/lib/site";
 
 // supabase.channel() returns an EXISTING channel with the same name. When one screen replaces
 // another (e.g. round -> next round, results -> lobby), the old screen's cleanup would remove the
@@ -22,6 +23,8 @@ const GAME = GAMES.memematch;
 const ACCENT = GAME.accent;
 
 type Row = { player_id: string; points: number; name?: string };
+/** The winning photo (or caption) of one round, for the hall of fame. */
+type Highlight = { round: number; statement: string; caption: string | null; imagePath: string; winner: string; votes: number; isCaption: boolean };
 
 const MEDAL = {
   gold: "#F6C85F",
@@ -85,6 +88,7 @@ export default function ResultsScreen() {
     }
   };
   const [rows, setRows] = useState<Row[]>([]);
+  const [highlights, setHighlights] = useState<Highlight[]>([]);
   const [loading, setLoading] = useState(false);
   const heroOpacity = useRef(new Animated.Value(0)).current;
   const heroScale = useRef(new Animated.Value(0.92)).current;
@@ -156,6 +160,36 @@ export default function ResultsScreen() {
 
       merged.sort((a, b) => b.points - a.points);
       setRows(merged);
+
+      // Hall of fame: what won each round. Missing data just leaves the section out.
+      const { data: rounds } = await supabase.from("rounds").select("*").eq("room_id", roomId).order("round_number", { ascending: true });
+      const roundIds = (rounds ?? []).map((r: any) => r.id);
+      if (roundIds.length > 0) {
+        const [{ data: subs }, { data: votes }] = await Promise.all([
+          supabase.from("submissions").select("*").in("round_id", roundIds),
+          supabase.from("votes").select("round_id,submission_id").in("round_id", roundIds),
+        ]);
+        const count = new Map<string, number>();
+        for (const vote of votes ?? []) count.set(vote.submission_id, (count.get(vote.submission_id) ?? 0) + 1);
+        const names = new Map((players ?? []).map((p: any) => [p.id, p.name as string]));
+        const found: Highlight[] = [];
+        for (const round of rounds ?? []) {
+          const best = (subs ?? [])
+            .filter((sub: any) => sub.round_id === round.id)
+            .sort((a: any, b: any) => (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0))[0];
+          if (!best || (count.get(best.id) ?? 0) === 0) continue;
+          found.push({
+            round: round.round_number,
+            statement: round.statement ?? "",
+            caption: (best.caption as string | null) ?? null,
+            imagePath: best.image_path,
+            winner: names.get(best.player_id) ?? "",
+            votes: count.get(best.id) ?? 0,
+            isCaption: round.kind === "caption",
+          });
+        }
+        setHighlights(found);
+      }
     } catch (error) {
       showAlert(copy.failedLoad, String(error));
     } finally {
@@ -238,11 +272,6 @@ export default function ResultsScreen() {
   const winnerName = top3[0]?.name ?? "—";
   const winnerPoints = top3[0]?.points ?? 0;
 
-  const shareMessage =
-    language === "sv"
-      ? `🏆 ${winnerName} vann MemeMatch på Picklo med ${winnerPoints} poäng! Tror du att du kan slå oss?`
-      : `🏆 ${winnerName} won MemeMatch on Picklo with ${winnerPoints} points! Think you can beat us?`;
-
   const footer = (
     <PlayAgainFooter
       isHost={!!playerId && playerId === hostPlayerId}
@@ -319,7 +348,33 @@ export default function ResultsScreen() {
         ) : null}
       </Animated.View>
 
-      <ShareButton label={copy.shareResult} message={shareMessage} url={siteUrl("/picklo")} accentColor={ACCENT} />
+      {rows.length > 0 ? <ShareResultButton game={GAME.title} scores={rows.map((row) => ({ name: row.name ?? "", score: row.points }))} accent={ACCENT} /> : null}
+
+      {/* Hall of fame: the winner of every round */}
+      {highlights.length > 0 ? (
+        <View style={{ gap: space.sm }}>
+          <SectionLabel>{language === "sv" ? "Kvällens bästa" : "Best of the night"}</SectionLabel>
+          {highlights.map((item) => (
+            <Card key={item.round} style={{ gap: space.sm }}>
+              <Text style={[type.caption, { color: ACCENT, textTransform: "uppercase" }]}>
+                {`${language === "sv" ? "Runda" : "Round"} ${item.round}${item.isCaption ? ` · ${language === "sv" ? "bildtext" : "caption"}` : ""}`}
+              </Text>
+              <Text style={{ color: colors.text, fontSize: 18, lineHeight: 25, fontWeight: "900" }}>
+                {item.isCaption ? `“${item.caption ?? ""}”` : getStatementText(item.statement, language)}
+              </Text>
+              <Image
+                source={{ uri: supabase.storage.from("game-images").getPublicUrl(item.imagePath).data.publicUrl }}
+                style={{ width: "100%", aspectRatio: 1, borderRadius: radius.md, backgroundColor: colors.sunken }}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+              />
+              <Text style={[type.bodyStrong, { color: colors.textSecondary }]}>
+                {`👑 ${item.winner} · ${item.votes} ${item.votes === 1 ? (language === "sv" ? "röst" : "vote") : language === "sv" ? "röster" : "votes"}`}
+              </Text>
+            </Card>
+          ))}
+        </View>
+      ) : null}
       <SupportPicklo />
 
       {/* Rest of the leaderboard */}

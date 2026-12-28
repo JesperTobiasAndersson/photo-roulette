@@ -219,7 +219,7 @@ ok(!!(await as(A, () => fails(q(`update room_scores set points = 99 where room_i
   await as(B, async () => q("insert into submissions (round_id, player_id, image_path) values ($1, $2, 'b2.jpg')", [r2, bob.player_id]));
   ok((await as(A, () => q("select advance_round_if_ready($1) as s", [r2])))[0].s === "voting", "round goes to voting");
   const deadline = (await q("select ends_at > now() + interval '30 seconds' as ok from rounds where id = $1", [r2]))[0].ok;
-  ok(deadline, "voting gets a ~45 s deadline");
+  ok(deadline, "voting gets a ~60 s deadline");
   await q("update rounds set ends_at = now() - interval '1 second' where id = $1", [r2]);
   ok((await as(A, () => q("select advance_round_if_ready($1) as s", [r2])))[0].s === "done", "voting ends when the deadline passes even if nobody voted");
 }
@@ -249,6 +249,91 @@ const after = await as(A, async () => ({
   players: (await q("select count(*)::int n from players where room_id = $1", [room.id]))[0].n,
 }));
 ok(after.rounds === 0 && after.scores === 0 && after.phase === "picking" && after.players === 2, "play again keeps players, clears rounds/scores " + JSON.stringify(after));
+
+// More fun the second time: own statements, swap, caption round, guesses, double final round.
+{
+  const fun = await as(A, async () => {
+    const [r] = await q(`insert into rooms (code, status) values ('FUN1', 'lobby') returning *`);
+    const [p] = await q(`insert into players (room_id, name) values ($1, 'Alice') returning *`, [r.id]);
+    await q(`update rooms set host_player_id = $1 where id = $2`, [p.id, r.id]);
+    return { id: r.id, a: p.id };
+  });
+  fun.b = (await as(B, async () => (await q(`select join_room('memematch', 'FUN1', 'Bob') as j`))[0].j)).player_id;
+  fun.c = (await as(C, async () => (await q(`select join_room('memematch', 'FUN1', 'Cy') as j`))[0].j)).player_id;
+  const who = { [fun.a]: A, [fun.b]: B, [fun.c]: C };
+
+  ok(!(await as(A, () => fails(q(`update rooms set statement_category = 'newyear', photo_theme = 'people' where id = $1`, [fun.id])))), "memematch: new categories and photo themes are accepted");
+  ok(!!(await as(A, () => fails(q(`update rooms set statement_category = 'bogus' where id = $1`, [fun.id])))), "memematch: unknown categories are refused");
+
+  for (const t of ["When Bob is late again", "When Cy cooks", "When Alice drives"]) await as(A, () => q(`insert into memematch_statements (room_id, player_id, text) values ($1, $2, $3)`, [fun.id, fun.a, t]));
+  ok(!!(await as(A, () => fails(q(`insert into memematch_statements (room_id, player_id, text) values ($1, $2, 'A fourth one')`, [fun.id, fun.a])))), "memematch: at most three own statements per player");
+  ok(!!(await as(B, () => fails(q(`insert into memematch_statements (room_id, player_id, text) values ($1, $2, 'Not mine')`, [fun.id, fun.a])))), "memematch: cannot write a statement as someone else");
+  ok((await as(B, () => q(`select * from memematch_statements where room_id = $1`, [fun.id]))).length === 3 && (await as(D, () => q(`select * from memematch_statements`))).length === 0, "memematch: members read the statements, outsiders do not");
+
+  for (const [pid, u] of Object.entries(who)) for (const n of [1, 2]) await as(u, () => q(`insert into player_images (room_id, player_id, image_path) values ($1, $2, $3)`, [fun.id, pid, `${fun.id}/hand/${pid}-${n}.jpg`]));
+  const mine = async (pid) => q(`select id, image_path from player_images where player_id = $1 and used_in_round_id is null order by image_path`, [pid]);
+  const [aFirst] = await mine(fun.a);
+  ok(/not running/.test(await as(A, () => fails(q(`select memematch_swap_photo($1, $2)`, [fun.id, aFirst.id])))), "memematch: no swapping before the game runs");
+  await as(A, () => q(`update rooms set phase = 'playing', expected_players = 3 where id = $1`, [fun.id]));
+  const bobsPhoto = (await mine(fun.b))[0].id;
+  ok(!!(await as(A, () => fails(q(`select memematch_swap_photo($1, $2)`, [fun.id, bobsPhoto])))), "memematch: cannot swap away someone else's photo");
+  await as(A, () => q(`select memematch_swap_photo($1, $2)`, [fun.id, aFirst.id]));
+  const hands = await q(`select player_id, count(*)::int n from player_images where room_id = $1 group by player_id`, [fun.id]);
+  const gotForeign = (await mine(fun.a)).some((i) => !i.image_path.includes(fun.a));
+  const gaveAway = (await q(`select player_id from player_images where id = $1`, [aFirst.id]))[0].player_id !== fun.a;
+  ok(hands.every((h) => h.n === 2) && gotForeign && gaveAway, "memematch: a swap trades one photo with another player, hands keep their size");
+  const aliceNow = (await mine(fun.a))[0].id;
+  ok(/already swapped/.test(await as(A, () => fails(q(`select memematch_swap_photo($1, $2)`, [fun.id, aliceNow])))), "memematch: one swap per game");
+
+  // Caption round
+  ok(!!(await as(D, () => fails(q(`select memematch_start_caption_round($1, 3)`, [fun.id])))), "memematch: outsiders cannot start a caption round");
+  ok(/not allowed/.test(await as(A, () => fails(q(`select memematch_start_caption_round($1, 9) as id`, [fun.id])))), "memematch: a caption round can only be round 3");
+  ok(/not finished/.test(await as(A, () => fails(q(`select memematch_start_caption_round($1, 3) as id`, [fun.id])))), "memematch: no caption round before round 2 is finished");
+  ok((await q(`select count(*)::int n from player_images where room_id = $1 and used_in_round_id is not null`, [fun.id]))[0].n === 0, "memematch: a refused caption round reveals no photo");
+  await as(A, () => q(`insert into rounds (room_id, statement, status, round_number) values ($1, 'two', 'done', 2)`, [fun.id]));
+  const cap = (await as(A, () => q(`select memematch_start_caption_round($1, 3) as id`, [fun.id])))[0].id;
+  const capAgain = (await as(B, () => q(`select memematch_start_caption_round($1, 3) as id`, [fun.id])))[0].id;
+  const [capRound] = await q(`select * from rounds where id = $1`, [cap]);
+  const usedForCaption = await q(`select image_path from player_images where used_in_round_id = $1`, [cap]);
+  ok(cap === capAgain && capRound.kind === "caption" && usedForCaption.length === 1 && usedForCaption[0].image_path === capRound.image_path, "memematch: the caption round shows one unplayed photo and is created once");
+  const subs = {};
+  for (const [pid, u] of Object.entries(who)) subs[pid] = (await as(u, () => q(`insert into submissions (round_id, player_id, image_path, caption) values ($1, $2, $3, $4) returning id`, [cap, pid, capRound.image_path, `Caption by ${pid.slice(0, 4)}`])))[0].id;
+  ok(!!(await as(A, () => fails(q(`update submissions set caption = $2 where id = $1 returning id`, [subs[fun.b], "x".repeat(10)]).then((r) => { if (!r.length) throw new Error("blocked"); })))), "memematch: cannot rewrite someone else's caption");
+  ok((await as(A, () => q(`select advance_round_if_ready($1) as s`, [cap])))[0].s === "voting", "memematch: caption round goes to voting when all have written");
+  // Alice votes Bob's and guesses Bob (right); Bob votes Cy's and guesses Alice (wrong); Cy votes Bob's and guesses Bob (right).
+  await as(A, () => q(`insert into votes (round_id, voter_player_id, submission_id, guess_player_id) values ($1, $2, $3, $4)`, [cap, fun.a, subs[fun.b], fun.b]));
+  await as(B, () => q(`insert into votes (round_id, voter_player_id, submission_id, guess_player_id) values ($1, $2, $3, $4)`, [cap, fun.b, subs[fun.c], fun.a]));
+  await as(C, () => q(`insert into votes (round_id, voter_player_id, submission_id, guess_player_id) values ($1, $2, $3, $4)`, [cap, fun.c, subs[fun.b], fun.b]));
+  ok((await as(C, () => q(`select advance_round_if_ready($1) as s`, [cap])))[0].s === "done", "memematch: caption round finishes when all have voted");
+  await as(A, () => q(`select finalize_round($1)`, [cap]));
+  const pts = async () => Object.fromEntries((await q(`select player_id, points from room_scores where room_id = $1`, [fun.id])).map((r) => [r.player_id, r.points]));
+  let p1 = await pts();
+  ok(p1[fun.a] === 1 && p1[fun.b] === 1 && p1[fun.c] === 1, "memematch: the winner gets a point and each right guess a bonus point " + JSON.stringify(Object.values(p1)));
+
+  // Final round is worth double (no guesses here).
+  const last = (await as(A, () => q(`insert into rounds (room_id, statement, status, round_number, statement_author) values ($1, 'When Bob is late again', 'collecting', 5, $2) returning id`, [fun.id, fun.a])))[0].id;
+  const s5 = {};
+  for (const [pid, u] of Object.entries(who)) {
+    const [img] = await mine(pid);
+    s5[pid] = (await as(u, () => q(`insert into submissions (round_id, player_id, image_path) values ($1, $2, $3) returning id`, [last, pid, img.image_path])))[0].id;
+    await as(u, () => q(`update player_images set used_in_round_id = $1 where id = $2`, [last, img.id]));
+  }
+  await as(A, () => q(`select advance_round_if_ready($1)`, [last]));
+  await as(A, () => q(`insert into votes (round_id, voter_player_id, submission_id) values ($1, $2, $3)`, [last, fun.a, s5[fun.c]]));
+  await as(B, () => q(`insert into votes (round_id, voter_player_id, submission_id) values ($1, $2, $3)`, [last, fun.b, s5[fun.c]]));
+  await as(C, () => q(`insert into votes (round_id, voter_player_id, submission_id) values ($1, $2, $3)`, [last, fun.c, s5[fun.a]]));
+  await as(C, () => q(`select advance_round_if_ready($1)`, [last]));
+  p1 = await pts();
+  ok(p1[fun.c] === 3 && p1[fun.a] === 1 && p1[fun.b] === 1, "memematch: the last round is worth double " + JSON.stringify(Object.values(p1)));
+
+  // Play again: statements are remembered, played photos leave the hands, the swap comes back.
+  await as(A, () => q(`select memematch_play_again($1)`, [fun.id]));
+  const [again] = await q(`select used_statements, phase from rooms where id = $1`, [fun.id]);
+  const left = (await q(`select count(*)::int n from player_images where room_id = $1`, [fun.id]))[0].n;
+  const swapBack = (await q(`select bool_or(swap_used) u from players where room_id = $1`, [fun.id]))[0].u;
+  ok(again.phase === "picking" && again.used_statements.length === 2 && again.used_statements.includes("When Bob is late again") && left === 2 && swapBack === false, `memematch: play again remembers statements and asks for new photos (${left} photos left)`);
+  await q(`delete from rooms where id = $1`, [fun.id]);
+}
 
 // Storage
 ok(!(await as(B, () => fails(q(`insert into storage.objects (bucket_id, name) values ('game-images', $1)`, [`${room.id}/hand/x.jpg`])))), "member can upload to their room folder");

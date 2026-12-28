@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { getRandomStatement, type StatementCategory } from "../src/constants/statements";
-import { ActivityIndicator, Platform, Text, View } from "react-native";
+import { CATEGORY_LABEL, STATEMENT_CATEGORIES, type StatementCategory } from "../src/constants/statements";
+import { CAPTION_ROUND, MAX_OWN_STATEMENTS, PHOTO_THEMES, THEME_LABEL, THEME_RULE, TOTAL_ROUNDS, createNextRound, type PhotoTheme } from "../src/games/memematch/rounds";
+import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { supabase } from "../src/lib/supabase";
 import { useI18n } from "../src/lib/i18n";
 import { confirmAction, showAlert } from "../src/lib/notify";
 import { ShareButton } from "../src/components/ShareButton";
 import { GAMES } from "../src/games/catalog";
-import { Button, Card, Chip, RoomCodeBadge, Screen, SectionLabel, SegmentedControl, TopBar } from "../src/ui/components";
+import { Button, Card, Chip, RoomCodeBadge, Screen, SectionLabel, SegmentedControl, TextField, TopBar } from "../src/ui/components";
 import { colors, radius, space, type, withAlpha } from "../src/ui/theme";
 import { SITE_URL } from "../src/lib/site";
 
@@ -18,6 +19,38 @@ const uniqueChannelSuffix = () => Math.random().toString(36).slice(2, 10);
 
 const GAME = GAMES.memematch;
 const ACCENT = GAME.accent;
+
+/** A wrapping row of options: one is selected. Used where there are too many for a segmented control. */
+function ChoiceChips<T extends string>({ options, value, onChange, disabled }: { options: { value: T; label: string }[]; value: T; onChange: (value: T) => void; disabled?: boolean }) {
+  return (
+    <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ selected, disabled: !!disabled }}
+            disabled={disabled}
+            onPress={() => onChange(option.value)}
+            style={{
+              minHeight: 44,
+              justifyContent: "center",
+              paddingHorizontal: space.md,
+              borderRadius: radius.pill,
+              borderWidth: 1,
+              borderColor: selected ? ACCENT : colors.border,
+              backgroundColor: selected ? withAlpha(ACCENT, 0.18) : colors.surface,
+              opacity: disabled && !selected ? 0.45 : 1,
+            }}
+          >
+            <Text style={{ color: selected ? colors.text : colors.textSecondary, fontSize: 15, fontWeight: selected ? "800" : "600" }}>{option.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function Lobby() {
   const { language, t } = useI18n();
@@ -33,6 +66,11 @@ export default function Lobby() {
   const [players, setPlayers] = useState<{ id: string; name: string }[]>([]);
   const [handCount, setHandCount] = useState<number>(0);
   const [selectedCategory, setSelectedCategory] = useState<StatementCategory>("innocent");
+  const [photoTheme, setPhotoTheme] = useState<PhotoTheme>("free");
+  const [captionRound, setCaptionRound] = useState(true);
+  const [ownStatements, setOwnStatements] = useState<{ id: string; player_id: string; text: string }[]>([]);
+  const [draft, setDraft] = useState("");
+  const [savingDraft, setSavingDraft] = useState(false);
 
   const baseUrl = SITE_URL;
   const inviteUrl = roomCode ? `${baseUrl}/picklo?code=${roomCode}` : "";
@@ -128,11 +166,42 @@ export default function Lobby() {
           categorySavingError: "Error (category)",
         };
 
-  const categoryOptions: { value: StatementCategory; label: string }[] = [
-    { value: "innocent", label: copy.categoryInnocent },
-    { value: "adult", label: copy.categoryAdult },
-    { value: "gross", label: copy.categoryGross },
-  ];
+  const more =
+    language === "sv"
+      ? {
+          themeTitle: "Tema för bilderna",
+          captionTitle: "Bildtext-runda",
+          captionBody: `I runda ${CAPTION_ROUND} visas en bild och alla skriver en bildtext till den.`,
+          on: "På",
+          off: "Av",
+          ownTitle: "Egna påståenden",
+          ownBody: `Skriv upp till ${MAX_OWN_STATEMENTS} egna påståenden om er själva. De blandas in bland de andra, och ingen ser dem i förväg.`,
+          ownPlaceholder: "När Jesper säger att han är framme om fem minuter",
+          ownAdd: "Lägg till",
+          ownCount: (n: number) => (n === 1 ? "1 eget påstående i rummet" : `${n} egna påståenden i rummet`),
+          ownError: "Kunde inte spara påståendet",
+          ownShort: "Skriv minst tre tecken.",
+          remove: "Ta bort",
+          settingsError: "Kunde inte spara inställningen",
+          rules: "Sista rundan ger dubbla poäng. Gissa vem som spelade bilden du röstar på för en bonuspoäng. En gång per match kan du byta en bild med en annan spelare.",
+        }
+      : {
+          themeTitle: "Photo theme",
+          captionTitle: "Caption round",
+          captionBody: `In round ${CAPTION_ROUND} one photo is shown and everyone writes a caption for it.`,
+          on: "On",
+          off: "Off",
+          ownTitle: "Your own statements",
+          ownBody: `Write up to ${MAX_OWN_STATEMENTS} statements about your own group. They are mixed in with the others, and nobody sees them in advance.`,
+          ownPlaceholder: "When Jesper says he will be there in five minutes",
+          ownAdd: "Add",
+          ownCount: (n: number) => (n === 1 ? "1 own statement in the room" : `${n} own statements in the room`),
+          ownError: "Could not save the statement",
+          ownShort: "Write at least three characters.",
+          remove: "Remove",
+          settingsError: "Could not save the setting",
+          rules: "The last round is worth double. Guess who played the photo you vote for to get a bonus point. Once per game you can swap a photo with another player.",
+        };
 
   const leave = async () => {
     const ok = await confirmAction(copy.leaveTitle, copy.leaveBody, {
@@ -180,6 +249,9 @@ export default function Lobby() {
     setHostId(room.host_player_id ?? "");
     setPhase((room.phase ?? "lobby") as any);
     setSelectedCategory((room.statement_category as StatementCategory | null) ?? "innocent");
+    setPhotoTheme(((room.photo_theme as PhotoTheme | null) ?? "free") as PhotoTheme);
+    setCaptionRound(room.caption_round !== false);
+    loadStatements();
 
     const { data: ps, error: pErr } = await supabase
       .from("players")
@@ -192,6 +264,39 @@ export default function Lobby() {
 
     const c = await getHandCount();
     setHandCount(c);
+  };
+
+  const loadStatements = async () => {
+    if (!roomId) return;
+    const { data } = await supabase.from("memematch_statements").select("id,player_id,text").eq("room_id", roomId).order("created_at", { ascending: true });
+    if (data) setOwnStatements(data as { id: string; player_id: string; text: string }[]);
+  };
+
+  const addStatement = async () => {
+    const text = draft.trim().replace(/\s+/g, " ");
+    if (!roomId || !playerId || savingDraft) return;
+    if (text.length < 3) return showAlert(more.ownError, more.ownShort);
+    setSavingDraft(true);
+    const { error } = await supabase.from("memematch_statements").insert({ room_id: roomId, player_id: playerId, text: text.slice(0, 140) });
+    setSavingDraft(false);
+    if (error) return showAlert(more.ownError, error.message);
+    setDraft("");
+    loadStatements();
+  };
+
+  const removeStatement = async (id: string) => {
+    await supabase.from("memematch_statements").delete().eq("id", id);
+    loadStatements();
+  };
+
+  /** Host settings that everyone sees straight away (the room row is live). */
+  const saveSetting = async (values: { photo_theme?: PhotoTheme; caption_round?: boolean }) => {
+    if (!roomId || playerId !== hostId) return;
+    const { error } = await supabase.from("rooms").update(values).eq("id", roomId);
+    if (error) {
+      showAlert(more.settingsError, error.message);
+      load();
+    }
   };
 
   const startPicking = async () => {
@@ -235,17 +340,6 @@ export default function Lobby() {
 
     if (uErr) return showAlert(copy.errorRoomUpdate, uErr.message);
 
-    const { data: usedRows, error: usedErr } = await supabase
-      .from("rounds")
-      .select("statement")
-      .eq("room_id", roomId);
-
-    if (usedErr) return showAlert(copy.errorRounds, usedErr.message);
-
-    const usedStatements = (usedRows ?? [])
-      .map((r) => r.statement)
-      .filter((s): s is string => typeof s === "string" && s.length > 0);
-
     const { data: last, error: lastErr } = await supabase
       .from("rounds")
       .select("round_number")
@@ -257,22 +351,11 @@ export default function Lobby() {
     if (lastErr) return showAlert(copy.errorRoundsLast, lastErr.message);
 
     const nextNumber = (last?.round_number ?? 0) + 1;
-    if (nextNumber > 5) return router.replace({ pathname: "/results", params: { roomId, playerId } });
+    if (nextNumber > TOTAL_ROUNDS) return router.replace({ pathname: "/results", params: { roomId, playerId } });
 
-    const statement = getRandomStatement({ exclude: usedStatements, category: selectedCategory });
-    const endsAt = new Date(Date.now() + 60_000).toISOString();
-
-    const { error: insErr } = await supabase
-      .from("rounds")
-      .insert({
-        room_id: roomId,
-        statement,
-        status: "collecting",
-        ends_at: endsAt,
-        round_number: nextNumber,
-      });
-
-    if (insErr) return showAlert(copy.errorRoundsInsert, insErr.message);
+    // Everyone (this phone too) follows the new round when it appears.
+    const created = await createNextRound(roomId, nextNumber);
+    if ("error" in created) return showAlert(copy.errorRoundsInsert, created.error);
   };
 
   useEffect(() => {
@@ -424,7 +507,7 @@ export default function Lobby() {
     );
 
   return (
-    <Screen topBar={<TopBar title={GAME.title} onBack={leave} />} footer={footer}>
+    <Screen keepKeyboard topBar={<TopBar title={GAME.title} onBack={leave} />} footer={footer}>
       {/* Room code + invite */}
       <Card accent={ACCENT} style={{ alignItems: "center", paddingVertical: space.xl }}>
         <RoomCodeBadge code={roomCode || "----"} label={copy.code} accent={ACCENT} inviteUrl={inviteUrl || undefined} />
@@ -444,17 +527,76 @@ export default function Lobby() {
       {/* Category */}
       <View style={{ gap: space.sm }}>
         <SectionLabel>{copy.categoryTitle}</SectionLabel>
-        <SegmentedControl
-          options={categoryOptions}
+        <ChoiceChips
+          options={STATEMENT_CATEGORIES.map((value) => ({ value, label: CATEGORY_LABEL[value][language] }))}
           value={selectedCategory}
-          onChange={(value) => {
-            if (!categoryLocked) setCategory(value);
-          }}
-          accent={ACCENT}
+          onChange={(value) => setCategory(value)}
           disabled={categoryLocked}
         />
         <Text style={[type.small, { color: colors.textMuted }]}>{copy.categoryBody}</Text>
       </View>
+
+      {/* Photo theme + caption round */}
+      <View style={{ gap: space.sm }}>
+        <SectionLabel>{more.themeTitle}</SectionLabel>
+        <ChoiceChips
+          options={PHOTO_THEMES.map((value) => ({ value, label: THEME_LABEL[value][language] }))}
+          value={photoTheme}
+          onChange={(value) => {
+            setPhotoTheme(value);
+            saveSetting({ photo_theme: value });
+          }}
+          disabled={!isHost || phase !== "lobby"}
+        />
+        <Text style={[type.small, { color: colors.textMuted }]}>{THEME_RULE[photoTheme][language]}</Text>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <SectionLabel>{more.captionTitle}</SectionLabel>
+        <SegmentedControl
+          options={[
+            { value: "on", label: more.on },
+            { value: "off", label: more.off },
+          ]}
+          value={captionRound ? "on" : "off"}
+          onChange={(value) => {
+            if (categoryLocked) return;
+            setCaptionRound(value === "on");
+            saveSetting({ caption_round: value === "on" });
+          }}
+          accent={ACCENT}
+          disabled={categoryLocked}
+        />
+        <Text style={[type.small, { color: colors.textMuted }]}>{more.captionBody}</Text>
+      </View>
+
+      {/* Own statements */}
+      {phase === "lobby" || phase === "picking" ? (
+        <Card style={{ gap: space.sm }}>
+          <SectionLabel
+            right={ownStatements.length > 0 ? <Text style={[type.caption, { color: colors.textMuted }]}>{more.ownCount(ownStatements.length)}</Text> : undefined}
+          >
+            {more.ownTitle}
+          </SectionLabel>
+          <Text style={[type.small, { color: colors.textMuted }]}>{more.ownBody}</Text>
+          {ownStatements
+            .filter((statement) => statement.player_id === playerId)
+            .map((statement) => (
+              <View key={statement.id} style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+                <Text style={[type.body, { color: colors.text, flex: 1 }]}>{statement.text}</Text>
+                <Button label={more.remove} icon="close" variant="ghost" size="sm" onPress={() => removeStatement(statement.id)} />
+              </View>
+            ))}
+          {ownStatements.filter((statement) => statement.player_id === playerId).length < MAX_OWN_STATEMENTS ? (
+            <>
+              <TextField value={draft} onChangeText={setDraft} placeholder={more.ownPlaceholder} maxLength={140} accent={ACCENT} onSubmitEditing={addStatement} returnKeyType="done" />
+              <Button label={more.ownAdd} icon="add" variant="secondary" size="md" accent={ACCENT} loading={savingDraft} disabled={draft.trim().length < 3} onPress={addStatement} />
+            </>
+          ) : null}
+        </Card>
+      ) : null}
+
+      <Text style={[type.small, { color: colors.textMuted }]}>{more.rules}</Text>
 
       {/* Players */}
       <View style={{ gap: space.sm }}>

@@ -8,6 +8,7 @@ import { compressImage, uriToArrayBuffer } from "../src/lib/imageUpload";
 import { useI18n } from "../src/lib/i18n";
 import { confirmAction, showAlert } from "../src/lib/notify";
 import { GAMES } from "../src/games/catalog";
+import { THEME_RULE, type PhotoTheme } from "../src/games/memematch/rounds";
 import { Button, Card, Chip, Screen, TopBar } from "../src/ui/components";
 import { colors, radius, space, type, withAlpha } from "../src/ui/theme";
 
@@ -129,6 +130,21 @@ export default function PickHandScreen() {
   useEffect(() => {
     loadHand();
   }, [roomId, playerId]);
+
+  // The host may have picked a theme for the photos.
+  const [theme, setTheme] = useState<PhotoTheme>("free");
+  useEffect(() => {
+    if (!roomId) return;
+    supabase
+      .from("rooms")
+      .select("*")
+      .eq("id", roomId)
+      .maybeSingle()
+      .then(({ data }) => {
+        const value = data?.photo_theme as PhotoTheme | undefined;
+        if (value && THEME_RULE[value]) setTheme(value);
+      });
+  }, [roomId]);
 
   const remainingToPick = Math.max(0, MAX_IMAGES - hand.length);
   const canContinue = hand.length === MAX_IMAGES;
@@ -291,6 +307,13 @@ export default function PickHandScreen() {
 
   return (
     <Screen topBar={<TopBar title={copy.chooseImages} onBack={leave} />} footer={footer}>
+      {theme !== "free" ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: withAlpha(ACCENT, 0.14), borderWidth: 1, borderColor: withAlpha(ACCENT, 0.5) }}>
+          <Ionicons name="color-palette-outline" size={24} color={ACCENT} />
+          <Text style={[type.bodyStrong, { color: colors.text, flex: 1 }]}>{THEME_RULE[theme][language]}</Text>
+        </View>
+      ) : null}
+
       {/* Progress */}
       <Card accent={canContinue ? colors.success : ACCENT}>
         <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space.md }}>

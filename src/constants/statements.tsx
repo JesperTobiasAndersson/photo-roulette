@@ -1,6 +1,6 @@
 import type { Language } from "../lib/i18n";
 
-export type StatementCategory = "innocent" | "adult" | "gross";
+export type StatementCategory = "innocent" | "adult" | "gross" | "work" | "family" | "love" | "newyear";
 
 export type StatementEntry = {
   id: string;
@@ -9,7 +9,27 @@ export type StatementEntry = {
   sv: string;
 };
 
-export const STATEMENT_CATEGORIES: StatementCategory[] = ["innocent", "adult", "gross"];
+export const STATEMENT_CATEGORIES: StatementCategory[] = ["innocent", "adult", "gross", "work", "family", "love", "newyear"];
+
+export const CATEGORY_LABEL: Record<StatementCategory, Record<Language, string>> = {
+  innocent: { en: "Innocent", sv: "Oskyldigt" },
+  adult: { en: "18+", sv: "18+" },
+  gross: { en: "Gross", sv: "Grovt" },
+  work: { en: "Work", sv: "Jobbet" },
+  family: { en: "Family", sv: "Familjen" },
+  love: { en: "Love & dating", sv: "Kärlek & dejting" },
+  newyear: { en: "New Year", sv: "Nyår" },
+};
+
+export const CATEGORY_COLOR: Record<StatementCategory, string> = {
+  innocent: "#22C55E",
+  adult: "#EC4899",
+  gross: "#F97316",
+  work: "#38BDF8",
+  family: "#FACC15",
+  love: "#FB7185",
+  newyear: "#A78BFA",
+};
 
 export const STATEMENTS: StatementEntry[] = [
 { id: "innocent_alarm_snooze", category: "innocent", en: "When you snooze the alarm one too many times", sv: "När du snoozar alarmet en gång för mycket" },
@@ -354,6 +374,86 @@ export const STATEMENTS: StatementEntry[] = [
   { id: "gross_mystery_tupperware", category: "gross", en: "When you open a container and can't tell what it used to be", sv: "När du öppnar en burk och inte kan avgöra vad det en gång var" },
   { id: "gross_sweaty_gym_clothes_bag", category: "gross", en: "Gym clothes that spent the weekend in your bag", sv: "Träningskläder som har legat i väskan hela helgen" },
   { id: "gross_hangover_breakfast", category: "gross", en: "The hangover breakfast you're not proud of", sv: "Bakisfrukosten du inte är stolt över" },
+{ id: "work_monday_meeting", category: "work", en: "When the Monday meeting starts at 8:00", sv: "När måndagsmötet börjar 8.00" },
+{ id: "work_reply_all", category: "work", en: "When someone hits reply all to the whole company", sv: "När någon svarar alla till hela företaget" },
+{ id: "work_boss_quick_chat", category: "work", en: "When the boss asks if you have a minute", sv: "När chefen frågar om du har en minut" },
+{ id: "work_friday_1655", category: "work", en: "When a new task lands at 16:55 on a Friday", sv: "När en ny uppgift landar 16.55 en fredag" },
+{ id: "work_camera_on", category: "work", en: "When you realise the camera was on the whole time", sv: "När du inser att kameran var på hela tiden" },
+{ id: "work_you_are_muted", category: "work", en: "When you have talked for two minutes on mute", sv: "När du har pratat i två minuter med mikrofonen av" },
+{ id: "work_salary_day", category: "work", en: "When payday finally arrives", sv: "När lönen äntligen kommer" },
+{ id: "work_fika_cake", category: "work", en: "When someone brings cake to the coffee break", sv: "När någon har med sig tårta till fikat" },
+{ id: "work_printer", category: "work", en: "When the printer refuses to cooperate", sv: "När skrivaren vägrar samarbeta" },
+{ id: "work_out_of_office", category: "work", en: "When you turn on your out-of-office reply", sv: "När du slår på autosvaret inför semestern" },
+{ id: "work_first_day_back", category: "work", en: "The first day back after the holidays", sv: "Första dagen tillbaka efter semestern" },
+{ id: "work_pretend_busy", category: "work", en: "When you pretend to look busy", sv: "När du låtsas se upptagen ut" },
+{ id: "work_team_building", category: "work", en: "When team building is announced", sv: "När det blir teambuilding" },
+{ id: "work_lunchbox_stolen", category: "work", en: "When someone has eaten your lunch box", sv: "När någon har ätit upp din matlåda" },
+{ id: "work_deadline_tomorrow", category: "work", en: "When the deadline turns out to be tomorrow", sv: "När deadlinen visar sig vara imorgon" },
+{ id: "work_new_colleague", category: "work", en: "When the new colleague is already better than you", sv: "När den nya kollegan redan är bättre än du" },
+{ id: "work_afterwork", category: "work", en: "When the after-work drink turns into a late night", sv: "När afterworken blir en sen kväll" },
+{ id: "work_it_restart", category: "work", en: "When IT asks if you have tried restarting", sv: "När IT frågar om du har provat att starta om" },
+{ id: "work_praise", category: "work", en: "When the boss praises you in front of everyone", sv: "När chefen berömmer dig inför alla" },
+{ id: "work_open_office", category: "work", en: "When someone takes a phone call in the open office", sv: "När någon tar ett samtal mitt i kontorslandskapet" },
+{ id: "family_mum_calls", category: "family", en: "When mum calls for the third time today", sv: "När mamma ringer för tredje gången idag" },
+{ id: "family_dad_joke", category: "family", en: "When dad tells the same joke again", sv: "När pappa drar samma skämt igen" },
+{ id: "family_family_chat", category: "family", en: "When the family group chat goes wild", sv: "När familjechatten spårar ur" },
+{ id: "family_christmas_politics", category: "family", en: "When someone brings up politics at the family dinner", sv: "När någon tar upp politik på släktmiddagen" },
+{ id: "family_grandma_food", category: "family", en: "When grandma thinks you have not eaten enough", sv: "När mormor tycker att du har ätit för lite" },
+{ id: "family_sibling_blame", category: "family", en: "When your sibling blames you", sv: "När ditt syskon skyller på dig" },
+{ id: "family_parents_tech", category: "family", en: "When your parents need help with their phone", sv: "När dina föräldrar behöver hjälp med mobilen" },
+{ id: "family_relative_question", category: "family", en: "When a relative asks when you are getting married", sv: "När en släkting frågar när du ska gifta dig" },
+{ id: "family_car_trip", category: "family", en: "Hour three of the family car trip", sv: "Tredje timmen på familjens bilresa" },
+{ id: "family_remote_control", category: "family", en: "When someone has hidden the remote control", sv: "När någon har gömt fjärrkontrollen" },
+{ id: "family_last_cookie", category: "family", en: "When someone took the last biscuit", sv: "När någon tog den sista kakan" },
+{ id: "family_childhood_photo", category: "family", en: "When the childhood photos come out", sv: "När barndomsbilderna åker fram" },
+{ id: "family_mum_facebook", category: "family", en: "When mum comments on your photo", sv: "När mamma kommenterar din bild" },
+{ id: "family_clean_room", category: "family", en: "When you are told to tidy your room at thirty", sv: "När du blir tillsagd att städa rummet som trettioåring" },
+{ id: "family_family_photo", category: "family", en: "When the family photo takes twenty tries", sv: "När familjefotot kräver tjugo försök" },
+{ id: "family_board_game", category: "family", en: "When the family board game gets serious", sv: "När familjens sällskapsspel blir blodigt allvar" },
+{ id: "family_inlaws", category: "family", en: "When the in-laws come to visit unannounced", sv: "När svärföräldrarna kommer på oväntat besök" },
+{ id: "family_dishes", category: "family", en: "When it is your turn to do the dishes", sv: "När det är din tur att diska" },
+{ id: "family_wifi_password", category: "family", en: "When the relatives ask for the WiFi password", sv: "När släkten frågar efter wifi-lösenordet" },
+{ id: "family_early_morning", category: "family", en: "When the kids wake up at five on a Sunday", sv: "När barnen vaknar klockan fem en söndag" },
+{ id: "love_seen_no_reply", category: "love", en: "When they have seen your message but do not reply", sv: "När de har sett ditt meddelande men inte svarar" },
+{ id: "love_first_date", category: "love", en: "Five minutes into the first date", sv: "Fem minuter in på första dejten" },
+{ id: "love_ex_story", category: "love", en: "When your ex watches your story", sv: "När ditt ex tittar på din story" },
+{ id: "love_what_to_eat", category: "love", en: "When they say they do not mind where you eat", sv: "När de säger att det inte spelar någon roll var ni äter" },
+{ id: "love_im_fine", category: "love", en: "When they say everything is fine", sv: "När de säger att allt är bra" },
+{ id: "love_meet_parents", category: "love", en: "Meeting their parents for the first time", sv: "När du träffar deras föräldrar för första gången" },
+{ id: "love_blanket_thief", category: "love", en: "When they steal the whole duvet", sv: "När de tar hela täcket" },
+{ id: "love_match", category: "love", en: "When you get a match", sv: "När du får en matchning" },
+{ id: "love_double_text", category: "love", en: "When you have sent two messages in a row", sv: "När du har skickat två meddelanden i rad" },
+{ id: "love_ikea_trip", category: "love", en: "Couples at IKEA", sv: "Par på IKEA" },
+{ id: "love_anniversary", category: "love", en: "When you forgot the anniversary", sv: "När du har glömt årsdagen" },
+{ id: "love_typing_dots", category: "love", en: "When the three dots appear and then vanish", sv: "När de tre prickarna dyker upp och sedan försvinner" },
+{ id: "love_crush_likes", category: "love", en: "When your crush likes your photo", sv: "När din crush gillar din bild" },
+{ id: "love_share_food", category: "love", en: "When they said they were not hungry and eat your fries", sv: "När de inte var hungriga men äter upp dina pommes" },
+{ id: "love_series_cheat", category: "love", en: "When they watched the next episode without you", sv: "När de har sett nästa avsnitt utan dig" },
+{ id: "love_single_wedding", category: "love", en: "Being single at a wedding", sv: "Att vara singel på ett bröllop" },
+{ id: "love_morning_person", category: "love", en: "When one of you is a morning person", sv: "När en av er är morgonpigg" },
+{ id: "love_we_need_to_talk", category: "love", en: "When they write that you need to talk", sv: "När de skriver att ni behöver prata" },
+{ id: "love_gym_together", category: "love", en: "When you try working out together", sv: "När ni provar att träna ihop" },
+{ id: "love_pet_names", category: "love", en: "When they use your pet name in public", sv: "När de använder ditt smeknamn inför andra" },
+{ id: "newyear_resolution_jan2", category: "newyear", en: "The New Year's resolution on 2 January", sv: "Nyårslöftet den 2 januari" },
+{ id: "newyear_countdown", category: "newyear", en: "Ten seconds before midnight", sv: "Tio sekunder före tolvslaget" },
+{ id: "newyear_fireworks_pets", category: "newyear", en: "The dog when the fireworks start", sv: "Hunden när fyrverkerierna börjar" },
+{ id: "newyear_champagne_cork", category: "newyear", en: "When the champagne cork flies", sv: "När champagnekorken flyger" },
+{ id: "newyear_gym_january", category: "newyear", en: "The gym in January", sv: "Gymmet i januari" },
+{ id: "newyear_midnight_kiss", category: "newyear", en: "When everyone else has someone to kiss at midnight", sv: "När alla andra har någon att kyssa vid tolvslaget" },
+{ id: "newyear_year_summary", category: "newyear", en: "My year in one picture", sv: "Mitt år i en bild" },
+{ id: "newyear_next_year_me", category: "newyear", en: "Me next year", sv: "Jag nästa år" },
+{ id: "newyear_new_years_day", category: "newyear", en: "New Year's Day at eleven in the morning", sv: "Nyårsdagen klockan elva på förmiddagen" },
+{ id: "newyear_three_course", category: "newyear", en: "When the three-course dinner is two hours late", sv: "När trerättersmiddagen är två timmar försenad" },
+{ id: "newyear_taxi_home", category: "newyear", en: "Trying to get a taxi home at one in the morning", sv: "Att försöka få en taxi hem klockan ett på natten" },
+{ id: "newyear_speech", category: "newyear", en: "When someone taps their glass to give a speech", sv: "När någon klingar i glaset för att hålla tal" },
+{ id: "newyear_wrong_year", category: "newyear", en: "Writing the wrong year until March", sv: "Att skriva fel årtal fram till mars" },
+{ id: "newyear_sparkler", category: "newyear", en: "When the sparkler will not light", sv: "När tomteblosset inte vill tända" },
+{ id: "newyear_outfit", category: "newyear", en: "The New Year's outfit versus the weather", sv: "Nyårsoutfiten mot vädret" },
+{ id: "newyear_early_sleeper", category: "newyear", en: "The one who falls asleep before midnight", sv: "Den som somnar före tolvslaget" },
+{ id: "newyear_bank_account", category: "newyear", en: "My bank account after December", sv: "Mitt bankkonto efter december" },
+{ id: "newyear_this_is_my_year", category: "newyear", en: "When you say this will be your year, again", sv: "När du säger att det här blir ditt år, igen" },
+{ id: "newyear_host_cleanup", category: "newyear", en: "The host the morning after the party", sv: "Värden morgonen efter festen" },
+{ id: "newyear_best_moment", category: "newyear", en: "The best moment of the year", sv: "Årets bästa ögonblick" },
 ];
 
 const statementsById = new Map(STATEMENTS.map((statement) => [statement.id, statement]));

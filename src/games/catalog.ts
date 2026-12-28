@@ -41,22 +41,22 @@ export const GAMES: Record<GameId, GameInfo> = {
       en: [
         "Everyone picks a hand of photos from their camera roll.",
         "A statement appears: play the photo that fits best.",
-        "Vote for the funniest match. Most wins after 5 rounds takes it.",
+        "Vote for the funniest match and guess who played it. Five rounds, and the last one counts double.",
       ],
       sv: [
         "Alla väljer en hand med bilder från kamerarullen.",
         "Ett påstående visas: spela bilden som passar bäst.",
-        "Rösta på den roligaste. Flest vinster efter 5 rundor vinner.",
+        "Rösta på den roligaste och gissa vem som spelade den. Fem rundor, och den sista ger dubbla poäng.",
       ],
     },
     about: {
       en: [
         "MemeMatch is a photo party game for friend groups. Each player brings their own screenshots, memes and camera-roll gems, and every round a new statement decides which picture wins.",
-        "Rounds are short, voting is anonymous until the reveal, and the best matches tend to become the group's inside jokes. Pick innocent, 18+ or gross statements to fit the crowd.",
+        "Rounds are short, voting is anonymous until the reveal, and the best matches tend to become the group's inside jokes. Pick a statement category to fit the crowd, or write your own statements about the group. One round turns it around: a photo is shown and everyone writes a caption for it.",
       ],
       sv: [
         "MemeMatch är ett bildbaserat partyspel för kompisgäng. Varje spelare tar med sina egna skärmdumpar, memes och pärlor från kamerarullen, och varje runda avgör ett nytt påstående vilken bild som vinner.",
-        "Rundorna är korta, röstningen är anonym fram till avslöjandet och de bästa matchningarna brukar bli gängets interna skämt. Välj oskyldiga, 18+ eller grova påståenden efter publiken.",
+        "Rundorna är korta, röstningen är anonym fram till avslöjandet och de bästa matchningarna brukar bli gängets interna skämt. Välj en kategori av påståenden efter publiken, eller skriv egna påståenden om gänget. En runda vänder på det: en bild visas och alla skriver en bildtext till den.",
       ],
     },
     seoTitle: {
